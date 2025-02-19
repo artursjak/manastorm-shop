@@ -1,0 +1,41 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\ManaStorm.bundle.scp.css",
+      "PackagePath": "staticwebassets\\ManaStorm.bundle.scp.css"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\app.css",
+      "PackagePath": "staticwebassets\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\favicon.png",
+      "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.ManaStorm.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.ManaStorm.props",
+      "PackagePath": "build\\ManaStorm.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.ManaStorm.props",
+      "PackagePath": "buildMultiTargeting\\ManaStorm.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.ManaStorm.props",
+      "PackagePath": "buildTransitive\\ManaStorm.props"
+    }
+  ],
+  "ElementsToRemove": []
+}
