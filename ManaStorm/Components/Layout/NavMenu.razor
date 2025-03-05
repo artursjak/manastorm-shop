@@ -1,8 +1,7 @@
 ﻿@* NavMenu.razor *@
 <nav class="navbar">
     <a href="/" class="brand">
-        <div class="logo"></div>
-        <span>ManaStorm</span>
+        <img src="logo.png" class="logo" alt="Logo" />
     </a>
     <ul>
         <li><a href="/about">About</a></li>
@@ -10,8 +9,7 @@
     </ul>
 </nav>
 
-<style>
-    .navbar {
+<style>.navbar {
         width: 100%;
         background: linear-gradient(135deg, #001f3f 0%, #003366 35%, #0055a4 100%);
         padding: 1rem;
@@ -72,4 +70,9 @@
         color: #ffffff;
         text-shadow: 0 0 15px rgba(135, 206, 255, 0.8);
     }
-</style>
+    .logo {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+    }
+    </style>
