@@ -1,0 +1,37 @@
+﻿@page "/card-details"
+@using ManaStorm.Models
+@inject NavigationManager NavigationManager
+
+<link href="card-details.css" rel="stylesheet" />
+
+<div class="card-details-container">
+    <div class="card-header">
+        <h2>Card Details</h2>
+    </div>
+
+    <div class="card-content">
+        <div class="card-image">
+            
+        </div>
+        <div class="card-info">
+            <h3>Card Name</h3>
+            <p>Type: <span>Card Type</span></p>
+            <p>Rarity: <span>Card Rarity</span></p>
+            <p>Mana Value: <span>5</span></p>
+            <p>Power: <span>3</span></p>
+            <p>Toughness: <span>4</span></p>
+            <p>Description: <span>This is a placeholder description for the card.</span></p>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <button class="btn-back" @onclick="GoBack">Back to Collection</button>
+    </div>
+</div>
+
+@code {
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+}
