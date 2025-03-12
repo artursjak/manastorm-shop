@@ -1,4 +1,4 @@
-using Mana_Storm.Components;
+using ManaStorm.Components;
 using ManaStorm.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +11,8 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
+
+builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -33,5 +35,38 @@ app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var dbContext = services.GetRequiredService<MyDbContext>();
+        Console.WriteLine("Testing database connection...");
+        
+        // Test connection
+        bool canConnect = dbContext.Database.CanConnect();
+        Console.WriteLine($"Connection to database: {(canConnect ? "Successful" : "Failed")}");
+
+        if (canConnect)
+        {
+            // Try to read formats
+            var formats = dbContext.Formats.ToList();
+            Console.WriteLine($"Retrieved {formats.Count} formats from database:");
+            foreach (var format in formats)
+            {
+                Console.WriteLine($"- ID: {format.Id}, Name: {format.Name}");
+            }
+
+            // Try to count cards (if any)
+            int cardCount = dbContext.Set<ManaStorm.Models.Card>().Count();
+            Console.WriteLine($"Total cards in database: {cardCount}");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Database test failed with error: {ex.Message}");
+    }
+}
 
 app.Run();

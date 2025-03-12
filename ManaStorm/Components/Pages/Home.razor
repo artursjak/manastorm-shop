@@ -1,6 +1,9 @@
 ﻿@page "/"
 @using ManaStorm.Models
 @inject NavigationManager NavigationManager
+@inject ManaStorm.Services.ICardService CardService
+@inject IJSRuntime JS
+@rendermode InteractiveServer
 
 <link href="home.css" rel="stylesheet" />
 
@@ -91,26 +94,48 @@
 
     <div class="results-section">
         <h3>Search Results</h3>
-        <p>Your search returned @PlaceholderResultCount results</p>
+        <p>Found @Cards.Count cards</p>
 
-        <div class="placeholder-results">
-            @for (int i = 0; i < 8; i++)
+        <div class="card-results">
+            @foreach (var card in Cards)
             {
-                <div class="placeholder-card">
-                    <div class="placeholder-image"></div>
-                    <div class="placeholder-content">
-                        <div class="placeholder-title"></div>
-                        <div class="placeholder-text"></div>
-                        <div class="placeholder-stats"></div>
+                <div class="card-item">
+                    <div class="card-image">
+                        @if (!string.IsNullOrEmpty(card.OriginalImageUrl))
+                        {
+                            <img src="@card.OriginalImageUrl" alt="@card.Name" />
+                        }
+                        else
+                        {
+                            <div class="no-image">No Image</div>
+                        }
+                    </div>
+                    <div class="card-content">
+                        <h4 class="card-title">@card.Name</h4>
+                        <div class="card-type">@card.Type</div>
+                        <div class="card-text">@card.Text</div>
+                        @if (!string.IsNullOrEmpty(card.Power) || !string.IsNullOrEmpty(card.Toughness))
+                        {
+                            <div class="card-stats">@card.Power/@card.Toughness</div>
+                        }
                     </div>
                 </div>
             }
         </div>
 
         <div class="pagination">
-            <button class="page-btn" disabled>Previous</button>
-            <span class="page-indicator">Page 1 of 5</span>
-            <button class="page-btn">Next</button>
+            <button type="button" class="page-btn" @onclick="@(async () => await PreviousPage())"
+                    disabled="@(CurrentPage <= 1)">Previous</button>
+            <span class="page-indicator">Page @CurrentPage of @TotalPages</span>
+            <button type="button" class="page-btn" @onclick="@(async () => await NextPage())"
+                    disabled="@(CurrentPage >= TotalPages)">Next</button>
+        </div>
+
+        <div class="debug-info">
+            Current Page: @CurrentPage | Total Pages: @TotalPages
+            <button @onclick="@(() => Console.WriteLine($"Current page: {CurrentPage}"))" class="btn btn-sm">
+                Debug
+            </button>
         </div>
     </div>
 </div>
@@ -133,16 +158,90 @@
     private int MaxToughness { get; set; } = 99;
     private int PlaceholderResultCount { get; set; } = 42;
 
-    private void ApplyFilters()
+    private List<Card> Cards { get; set; } = new List<Card>();
+    
+    private int CurrentPage { get; set; } = 1;
+    private int TotalPages { get; set; } = 1;
+    private int PageSize { get; set; } = 20;
+
+    protected override async Task OnInitializedAsync()
     {
-        // This would normally query the database
-        // For now, just update the placeholder count based on filters
-        Random random = new Random();
-        PlaceholderResultCount = random.Next(10, 100);
+        await LoadCardsAsync();
     }
 
-    private void ResetFilters()
+    private async Task ApplyFilters()
     {
+        CurrentPage = 1; // Reset to first page when filters change
+        await LoadCardsAsync();
+    }
+
+    private async Task LoadCardsAsync()
+    {
+        try
+        {
+            Console.WriteLine($"Loading page {CurrentPage} with filters applied");
+        
+            // Log all filter values to help troubleshoot
+            Console.WriteLine($"SearchText: {SearchText}, Type: {SelectedCardType}, " +
+                              $"Rarity: {SelectedRarity}, Colors: W:{IsWhite} U:{IsBlue} B:{IsBlack} " +
+                              $"R:{IsRed} G:{IsGreen} C:{IsColorless}");
+        
+            var result = await CardService.GetCardsAsync(
+                pageSize: PageSize,
+                pageNumber: CurrentPage,
+                searchText: SearchText,
+                cardType: SelectedCardType,
+                rarity: SelectedRarity,
+                isWhite: IsWhite,
+                isBlue: IsBlue,
+                isBlack: IsBlack,
+                isRed: IsRed,
+                isGreen: IsGreen,
+                isColorless: IsColorless,
+                minManaValue: MinManaValue,
+                maxManaValue: MaxManaValue,
+                minPower: MinPower,
+                maxPower: MaxPower,
+                minToughness: MinToughness,
+                maxToughness: MaxToughness);
+
+            Console.WriteLine($"Received {result.Cards.Count} cards, total pages: {result.TotalPages}");
+        
+            Cards = result.Cards;
+            TotalPages = result.TotalPages;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in LoadCardsAsync: {ex.Message}");
+            Cards = new List<Card>();
+            TotalPages = 1;
+        }
+    }
+    
+    private async Task NextPage()
+    {
+        if (CurrentPage < TotalPages)
+        {
+            CurrentPage++;
+            await LoadCardsAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task PreviousPage()
+    {
+        if (CurrentPage > 1)
+        {
+            CurrentPage--;
+            await LoadCardsAsync();
+            StateHasChanged();
+        }
+    }
+    
+    
+    private async Task ResetFilters()
+    {
+        // Reset existing filter properties
         SearchText = "";
         IsWhite = false;
         IsBlue = true;
@@ -158,6 +257,9 @@
         MaxPower = 99;
         MinToughness = 0;
         MaxToughness = 99;
-        PlaceholderResultCount = 42;
+        
+        // Load cards with reset filters
+        await LoadCardsAsync();
     }
+    
 }
