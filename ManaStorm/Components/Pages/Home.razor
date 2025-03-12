@@ -1,13 +1,163 @@
 ﻿@page "/"
+@using ManaStorm.Models
+@inject NavigationManager NavigationManager
 
-<PageTitle>Home</PageTitle>
+<link href="home.css" rel="stylesheet" />
 
-<h1>Hello, world!</h1>
+<div class="mtg-container">
+    <div class="header">
+        <h2>MTG Card Collection</h2>
+        <p>Explore Magic: The Gathering cards</p>
+    </div>
 
-Welcome to your new app.
+    <div class="search-section">
+        <div class="search-bar">
+            <input type="text" @bind-value="SearchText" @bind-value:event="oninput"
+                   placeholder="Search cards by name, type, or text..." class="search-input" />
+            <button class="search-button">Search</button>
+        </div>
 
-@code
-{
-    ManaStorm.Class1 _class1= new ManaStorm.Class1();
-    
+        <div class="filters">
+            <div class="filter-group">
+                <h4>Card Colors</h4>
+                <div class="color-filters">
+                    <label><input type="checkbox" @bind="IsWhite" /> White</label>
+                    <label><input type="checkbox" @bind="IsBlue" /> Blue</label>
+                    <label><input type="checkbox" @bind="IsBlack" /> Black</label>
+                    <label><input type="checkbox" @bind="IsRed" /> Red</label>
+                    <label><input type="checkbox" @bind="IsGreen" /> Green</label>
+                    <label><input type="checkbox" @bind="IsColorless" /> Colorless</label>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Card Type</h4>
+                <select @bind="SelectedCardType" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="Creature">Creature</option>
+                    <option value="Instant">Instant</option>
+                    <option value="Sorcery">Sorcery</option>
+                    <option value="Artifact">Artifact</option>
+                    <option value="Enchantment">Enchantment</option>
+                    <option value="Planeswalker">Planeswalker</option>
+                    <option value="Land">Land</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <h4>Rarity</h4>
+                <select @bind="SelectedRarity" class="form-select">
+                    <option value="">All Rarities</option>
+                    <option value="Common">Common</option>
+                    <option value="Uncommon">Uncommon</option>
+                    <option value="Rare">Rare</option>
+                    <option value="Mythic">Mythic</option>
+                    <option value="Special">Special</option>
+                    <option value="Bonus">Bonus</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <h4>Mana Value</h4>
+                <div class="number-filter">
+                    <input type="number" min="0" max="15" @bind="MinManaValue" class="number-input" />
+                    <span>to</span>
+                    <input type="number" min="0" max="15" @bind="MaxManaValue" class="number-input" />
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Power</h4>
+                <div class="number-filter">
+                    <input type="number" min="0" max="99" @bind="MinPower" class="number-input" />
+                    <span>to</span>
+                    <input type="number" min="0" max="99" @bind="MaxPower" class="number-input" />
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Toughness</h4>
+                <div class="number-filter">
+                    <input type="number" min="0" max="99" @bind="MinToughness" class="number-input" />
+                    <span>to</span>
+                    <input type="number" min="0" max="99" @bind="MaxToughness" class="number-input" />
+                </div>
+            </div>
+        </div>
+
+        <button class="apply-filters-btn" @onclick="ApplyFilters">Apply Filters</button>
+        <button class="reset-filters-btn" @onclick="ResetFilters">Reset</button>
+    </div>
+
+    <div class="results-section">
+        <h3>Search Results</h3>
+        <p>Your search returned @PlaceholderResultCount results</p>
+
+        <div class="placeholder-results">
+            @for (int i = 0; i < 8; i++)
+            {
+                <div class="placeholder-card">
+                    <div class="placeholder-image"></div>
+                    <div class="placeholder-content">
+                        <div class="placeholder-title"></div>
+                        <div class="placeholder-text"></div>
+                        <div class="placeholder-stats"></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="pagination">
+            <button class="page-btn" disabled>Previous</button>
+            <span class="page-indicator">Page 1 of 5</span>
+            <button class="page-btn">Next</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string SearchText { get; set; } = "";
+    private bool IsWhite { get; set; }
+    private bool IsBlue { get; set; } = true; // Default selected for blue theme
+    private bool IsBlack { get; set; }
+    private bool IsRed { get; set; }
+    private bool IsGreen { get; set; }
+    private bool IsColorless { get; set; }
+    private string SelectedCardType { get; set; } = "";
+    private string SelectedRarity { get; set; } = "";
+    private int MinManaValue { get; set; } = 0;
+    private int MaxManaValue { get; set; } = 7;
+    private int MinPower { get; set; } = 0;
+    private int MaxPower { get; set; } = 99;
+    private int MinToughness { get; set; } = 0;
+    private int MaxToughness { get; set; } = 99;
+    private int PlaceholderResultCount { get; set; } = 42;
+
+    private void ApplyFilters()
+    {
+        // This would normally query the database
+        // For now, just update the placeholder count based on filters
+        Random random = new Random();
+        PlaceholderResultCount = random.Next(10, 100);
+    }
+
+    private void ResetFilters()
+    {
+        SearchText = "";
+        IsWhite = false;
+        IsBlue = true;
+        IsBlack = false;
+        IsRed = false;
+        IsGreen = false;
+        IsColorless = false;
+        SelectedCardType = "";
+        SelectedRarity = "";
+        MinManaValue = 0;
+        MaxManaValue = 7;
+        MinPower = 0;
+        MaxPower = 99;
+        MinToughness = 0;
+        MaxToughness = 99;
+        PlaceholderResultCount = 42;
+    }
 }
