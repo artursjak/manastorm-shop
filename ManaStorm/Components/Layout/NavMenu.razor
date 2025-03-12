@@ -1,29 +1,78 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Mana Storm</a>
-    </div>
-</div>
+﻿@* NavMenu.razor *@
+<nav class="navbar">
+    <a href="/" class="brand">
+        <img src="logo.png" class="logo" alt="Logo" />
+    </a>
+    <ul>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+    </ul>
+</nav>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler"/>
+<style>.navbar {
+        width: 100%;
+        background: linear-gradient(135deg, #001f3f 0%, #003366 35%, #0055a4 100%);
+        padding: 1rem;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 15px rgba(0, 85, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-left: 1rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
+    .brand:hover {
+        transform: scale(1.05);
+    }
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
+    .logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .brand span {
+        color: #ffffff;
+        font-size: 1.5rem;
+        font-weight: bold;
+        text-shadow: 0 0 15px rgba(135, 206, 255, 0.8);
+    }
+
+    .navbar ul {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        gap: 3rem;
+        margin-right: 1rem;
+    }
+
+    .navbar li a {
+        color: #e0f0ff;
+        text-decoration: none;
+        font-size: 1.2rem;
+        text-shadow: 0 0 10px rgba(135, 206, 255, 0.5);
+        transition: all 0.3s ease;
+    }
+
+    .navbar li a:hover {
+        color: #ffffff;
+        text-shadow: 0 0 15px rgba(135, 206, 255, 0.8);
+    }
+    .logo {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+    }
+    </style>
