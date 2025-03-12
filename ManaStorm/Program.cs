@@ -12,6 +12,8 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
+builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
+
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -34,7 +36,6 @@ app.UseAntiforgery();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Add this before app.Run()
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
