@@ -71,3 +71,27 @@
     background: var(--secondary-gradient);
     transform: translateY(-0.125rem);
 }
+
+.card-image {
+    width: 12.5rem; /* Adjust size as needed */
+    height: 17.5rem; /* Adjust size as needed */
+    background: var(--secondary-gradient);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.card-image img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Hide the image if it fails to load */
+.card-image img:not([src]),
+.card-image img[src=""] {
+    display: none;
+}
