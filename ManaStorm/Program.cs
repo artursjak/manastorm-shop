@@ -1,4 +1,4 @@
-using Mana_Storm.Components;
+using ManaStorm.Components;
 using ManaStorm.Data;
 using Microsoft.EntityFrameworkCore;
 
