@@ -1,6 +1,7 @@
 ﻿@page "/"
 @using ManaStorm.Models
 @inject NavigationManager NavigationManager
+@rendermode InteractiveServer
 
 <link href="home.css" rel="stylesheet" />
 
@@ -96,7 +97,7 @@
         <div class="placeholder-results">
             @for (int i = 0; i < 8; i++)
             {
-                <div class="placeholder-card">
+                <div class="placeholder-card" @onclick="NavigateToCardDetails">
                     <div class="placeholder-image"></div>
                     <div class="placeholder-content">
                         <div class="placeholder-title"></div>
@@ -159,5 +160,10 @@
         MinToughness = 0;
         MaxToughness = 99;
         PlaceholderResultCount = 42;
+    }
+
+    private void NavigateToCardDetails()
+    {
+        NavigationManager.NavigateTo($"/card-details"); // TODO: Show details of a specific card
     }
 }
