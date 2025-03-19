@@ -15,8 +15,8 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
-build_property.RootNamespace = ManaStorm
-build_property.RootNamespace = ManaStorm
+build_property.RootNamespace = Mana Storm
+build_property.RootNamespace = Mana Storm
 build_property.ProjectDir = C:\Users\vladr\RiderProjects\server\ManaStorm\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
@@ -30,18 +30,6 @@ build_property._RazorSourceGeneratorDebug =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Layout/EmptyLayout.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcRW1wdHlMYXlvdXQucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Layout/Footer.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcRm9vdGVyLnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/Cart.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDYXJ0LnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/Counter.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VudGVyLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
@@ -52,18 +40,6 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/LoginPage.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpblBhZ2UucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/PrivacyPolicy.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcml2YWN5UG9saWN5LnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/TermsOfService.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xUZXJtc09mU2VydmljZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/vladr/RiderProjects/server/ManaStorm/Components/Pages/Weather.razor]
