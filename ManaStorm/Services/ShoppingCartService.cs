@@ -61,6 +61,25 @@ public async Task AddToCartAsync(Card card, int quantity = 1)
         NotifyCartChanged();
     }
 
+    public async Task UpdateQuantityAsync(int cardId, int quantity)
+    {
+        if (quantity <= 0)
+        {
+            await RemoveFromCartAsync(cardId);
+            return;
+        }
+
+        var items = await GetCartItemsAsync();
+        var item = items.FirstOrDefault(i => i.Card.Id == cardId);
+
+        if (item != null)
+        {
+            item.Quantity = quantity;
+            await SaveCartAsync(items);
+            NotifyCartChanged();
+        }
+    }
+
 }
 
     
