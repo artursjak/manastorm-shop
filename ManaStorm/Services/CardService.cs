@@ -144,5 +144,39 @@ namespace ManaStorm.Services
             };
         }
 
+        public async Task<Card> GetCardByIdAsync(long cardId)
+        {
+            var card = await _dbContext.Cards
+                .Include(c => c.CardColors)
+                .ThenInclude(cc => cc.Color)
+                .Include(c => c.CardTypes)
+                .ThenInclude(ct => ct.Type)
+                .Include(c => c.RarityCodeNavigation)
+                .FirstOrDefaultAsync(c => c.Id == cardId);
+
+            if (card == null)
+            {
+                throw new KeyNotFoundException($"Card with ID {cardId} not found.");
+            }
+
+            
+            var cardDetails = new Card
+            {
+                Id = card.Id,
+                Name = card.Name,
+                Type = card.Type,
+                RarityCode = card.RarityCodeNavigation?.Name,
+                ManaCost = card.ConvertedManaCost,
+                Power = card.Power,
+                Toughness = card.Toughness,
+                Text = card.Text,
+                OriginalImageUrl = card.OriginalImageUrl,
+                CardColors = card.CardColors
+            };
+
+            return cardDetails;
+        }
+
+        
     }
 }
