@@ -1,6 +1,7 @@
-﻿@page "/card-details"
+﻿@page "/card-details/{CardId:long}"
 @using ManaStorm.Models
 @inject NavigationManager NavigationManager
+@inject Services.ICardService CardService
 @rendermode InteractiveServer
 
 <link href="card-details.css" rel="stylesheet" />
@@ -9,29 +10,53 @@
     <div class="card-header">
         <h2>Card Details</h2>
     </div>
-
-    <div class="card-content">
-        <div class="card-image">
-            <img src="" alt="Card Image" />
+    
+    @if (Card != null)
+    {
+        <div class="card-content">
+            <div class="card-image">
+                <img src="@Card.OriginalImageUrl" alt="Card Image"/>
+            </div>
+            <div class="card-info">
+                <h3>@Card.Name</h3>
+                <p>Type: <span>@Card.Type</span></p>
+                <p>Rarity: <span>@Card.RarityCode</span></p>
+                <p>Color: <span>@string.Join(", ", Card.CardColors.Select(cc => cc.Color.Name))</span></p>
+                <p>Mana Value: <span>@Card.ManaCost</span></p>
+                <p>Power: <span>@Card.Power</span></p>
+                <p>Toughness: <span>@Card.Toughness</span></p>
+                <p>Description: <span>@Card.Text</span></p>
+            </div>
         </div>
-        <div class="card-info">
-            <h3>Card Name</h3>
-            <p>Type: <span>Card Type</span></p>
-            <p>Rarity: <span>Card Rarity</span></p>
-            <p>Color: <span>White</span></p>
-            <p>Mana Value: <span>5</span></p>
-            <p>Power: <span>3</span></p>
-            <p>Toughness: <span>4</span></p>
-            <p>Description: <span>This is a placeholder description for the card.</span></p>
-        </div>
-    </div>
-
+    }
     <div class="card-actions">
         <button class="btn-back" @onclick="GoBack">Back to Collection</button>
     </div>
 </div>
 
 @code {
+    [Parameter]
+    public long CardId { get; set; }
+
+    private Card Card { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCardDetailsAsync();
+    }
+
+    private async Task LoadCardDetailsAsync()
+    {
+        try
+        {
+            Card = await CardService.GetCardByIdAsync(CardId);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading card details: {ex.Message}");
+        }
+    }
+
     private void GoBack()
     {
         NavigationManager.NavigateTo("/");
