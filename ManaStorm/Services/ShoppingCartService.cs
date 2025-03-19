@@ -22,7 +22,7 @@ public class ShoppingCartService
         public int Quantity { get; set; }
     }
 
-    public async Task<List<CartItem>> GetCartItemsAsync()
+    public async Task<List<CartItem>> GetCartItems()
     {
         try
         {
@@ -38,9 +38,9 @@ public class ShoppingCartService
             return new List<CartItem>();
         }
     }
-public async Task AddToCartAsync(Card card, int quantity = 1)
+public async Task AddToCart(Card card, int quantity = 1)
     {
-        var items = await GetCartItemsAsync();
+        var items = await GetCartItems();
 
         var existingItem = items.FirstOrDefault(i => i.Card.Id == card.Id);
 
@@ -57,29 +57,43 @@ public async Task AddToCartAsync(Card card, int quantity = 1)
             });
         }
 
-        await SaveCartAsync(items);
+        await SaveCart(items);
         NotifyCartChanged();
     }
 
-    public async Task UpdateQuantityAsync(int cardId, int quantity)
+    public async Task UpdateQuantity(int cardId, int quantity)
     {
         if (quantity <= 0)
         {
-            await RemoveFromCartAsync(cardId);
+            await RemoveFromCart(cardId);
             return;
         }
 
-        var items = await GetCartItemsAsync();
+        var items = await GetCartItems();
         var item = items.FirstOrDefault(i => i.Card.Id == cardId);
 
         if (item != null)
         {
             item.Quantity = quantity;
-            await SaveCartAsync(items);
+            await SaveCart(items);
             NotifyCartChanged();
         }
     }
 
+    public async Task RemoveFromCart(int cardId)
+    {
+        var items = await GetCartItems();
+        var item = items.FirstOrDefault(i => i.Card.Id == cardId);
+
+        if (item != null)
+        {
+            items.Remove(item);
+            await SaveCart(items);
+            NotifyCartChanged();
+        }
+    }
+
+    
 }
 
     
