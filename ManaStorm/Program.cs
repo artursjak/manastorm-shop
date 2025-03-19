@@ -13,6 +13,7 @@ builder.Services.AddDbContext<MyDbContext>(options =>
 );
 
 builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
+builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()

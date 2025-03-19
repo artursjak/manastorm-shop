@@ -1,0 +1,43 @@
+﻿using System.Text.Json;
+using Microsoft.JSInterop;
+using ManaStorm.Models;
+
+namespace ManaStorm.Services;
+
+public class ShoppingCartService
+{
+    private readonly IJSRuntime _jsRuntime;
+    private const string StorageKey = "manastorm_cart";
+
+    public event Action? OnCartChanged;
+
+    public ShoppingCartService(IJSRuntime jsRuntime)
+    {
+        _jsRuntime = jsRuntime;
+    }
+
+    public class CartItem
+    {
+        public Card Card { get; set; } = new Card();
+        public int Quantity { get; set; }
+    }
+
+    public async Task<List<CartItem>> GetCartItemsAsync()
+    {
+        try
+        {
+            var json = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", StorageKey);
+
+            if (string.IsNullOrEmpty(json))
+                return new List<CartItem>();
+
+            return JsonSerializer.Deserialize<List<CartItem>>(json) ?? new List<CartItem>();
+        }
+        catch
+        {
+            return new List<CartItem>();
+        }
+    }
+}
+
+    
