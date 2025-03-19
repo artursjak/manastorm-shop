@@ -23,8 +23,14 @@
                 <p>Rarity: <span>@Card.RarityCode</span></p>
                 <p>Color: <span>@string.Join(", ", Card.CardColors.Select(cc => cc.Color.Name))</span></p>
                 <p>Mana Value: <span>@Card.ManaCost</span></p>
-                <p>Power: <span>@Card.Power</span></p>
-                <p>Toughness: <span>@Card.Toughness</span></p>
+                @if (!string.IsNullOrEmpty(Card.Power))
+                {
+                    <p>Power: <span>@Card.Power</span></p>
+                }
+                @if (!string.IsNullOrEmpty(Card.Toughness))
+                {
+                    <p>Toughness: <span>@Card.Toughness</span></p>
+                }
                 <p>Description: <span>@Card.Text</span></p>
             </div>
         </div>
