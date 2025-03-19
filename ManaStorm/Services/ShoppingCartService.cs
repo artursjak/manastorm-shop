@@ -38,6 +38,29 @@ public class ShoppingCartService
             return new List<CartItem>();
         }
     }
+public async Task AddToCartAsync(Card card, int quantity = 1)
+    {
+        var items = await GetCartItemsAsync();
+
+        var existingItem = items.FirstOrDefault(i => i.Card.Id == card.Id);
+
+        if (existingItem != null)
+        {
+            existingItem.Quantity += quantity;
+        }
+        else
+        {
+            items.Add(new CartItem
+            {
+                Card = card,
+                Quantity = quantity
+            });
+        }
+
+        await SaveCartAsync(items);
+        NotifyCartChanged();
+    }
+
 }
 
     
