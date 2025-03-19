@@ -1,4 +1,4 @@
-using Mana_Storm.Components;
+using ManaStorm.Components;
 using ManaStorm.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +11,8 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
+
+builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
