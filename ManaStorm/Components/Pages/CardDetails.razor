@@ -31,7 +31,10 @@
                 {
                     <p>Toughness: <span>@Card.Toughness</span></p>
                 }
-                <p>Description: <span>@Card.Text</span></p>
+                @if (!string.IsNullOrEmpty(Card.Text))
+                {
+                    <p>Description: <span>@Card.Text</span></p>
+                }
             </div>
         </div>
     }
