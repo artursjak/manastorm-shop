@@ -10,6 +10,7 @@ namespace ManaStorm.Services
 {
     public interface ICardService
     {
+        Task<Card> GetCardByIdAsync(long cardId);
         Task<CardSearchResult> GetCardsAsync(
             int pageSize,
             int pageNumber,
@@ -60,6 +61,8 @@ namespace ManaStorm.Services
         {
             // Apply all database-side filters first
             var query = _dbContext.Set<Card>().AsQueryable();
+            
+            query = query.Where (c => c.OriginalImageUrl != null);
 
             // Text filters
             if (!string.IsNullOrEmpty(searchText))
@@ -93,23 +96,23 @@ namespace ManaStorm.Services
 
             // Execute query and pull results for client-side processing
             var filteredCards = await query.OrderBy(c => c.Name).ToListAsync();
-            
+
             // Apply client-side filters using List operations instead of expression trees
             var results = filteredCards;
 
             // Mana Value filter
             if (minManaValue > 0 || maxManaValue < 7)
             {
-                results = results.Where(c => 
-                    !string.IsNullOrEmpty(c.ConvertedManaCost) && 
-                    double.TryParse(c.ConvertedManaCost, out double cmc) && 
+                results = results.Where(c =>
+                    !string.IsNullOrEmpty(c.ConvertedManaCost) &&
+                    double.TryParse(c.ConvertedManaCost, out double cmc) &&
                     cmc >= minManaValue && cmc <= maxManaValue).ToList();
             }
 
             // Power filter
             if (minPower > 0 || maxPower < 99)
             {
-                results = results.Where(c => 
+                results = results.Where(c =>
                     !string.IsNullOrEmpty(c.Power) &&
                     int.TryParse(c.Power, out int p) &&
                     p >= minPower && p <= maxPower).ToList();
@@ -118,7 +121,7 @@ namespace ManaStorm.Services
             // Toughness filter
             if (minToughness > 0 || maxToughness < 99)
             {
-                results = results.Where(c => 
+                results = results.Where(c =>
                     !string.IsNullOrEmpty(c.Toughness) &&
                     int.TryParse(c.Toughness, out int t) &&
                     t >= minToughness && t <= maxToughness).ToList();
@@ -140,5 +143,6 @@ namespace ManaStorm.Services
                 TotalPages = totalPages > 0 ? totalPages : 1
             };
         }
+
     }
 }
