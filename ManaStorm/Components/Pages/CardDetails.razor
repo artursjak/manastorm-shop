@@ -1,7 +1,9 @@
 ﻿@page "/card-details/{CardId:long}"
 @using ManaStorm.Models
+@using ManaStorm.Services
 @inject NavigationManager NavigationManager
-@inject Services.ICardService CardService
+@inject ICardService CardService
+@inject ShoppingCartService CartService
 @rendermode InteractiveServer
 
 <link href="card-details.css" rel="stylesheet" />
@@ -41,6 +43,9 @@
     <div class="card-actions">
         <button class="btn-back" @onclick="GoBack">Back to Collection</button>
     </div>
+    <div class="card-actions">
+        <button class="btn-cart" @onclick="AddToCart">Add to Shopping Cart</button>
+    </div>
 </div>
 
 @code {
@@ -69,5 +74,11 @@
     private void GoBack()
     {
         NavigationManager.NavigateTo("/");
+    }
+    private async Task AddToCart()
+    {
+        await CartService.AddToCartAsync(Card);
+        NavigationManager.NavigateTo("/cart");
+        ;
     }
 }

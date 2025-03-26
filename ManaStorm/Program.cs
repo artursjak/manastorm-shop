@@ -13,6 +13,7 @@ builder.Services.AddDbContext<MyDbContext>(options =>
 );
 
 builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
+builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -44,21 +45,18 @@ using (var scope = app.Services.CreateScope())
         var dbContext = services.GetRequiredService<MyDbContext>();
         Console.WriteLine("Testing database connection...");
         
-        // Test connection
         bool canConnect = dbContext.Database.CanConnect();
         Console.WriteLine($"Connection to database: {(canConnect ? "Successful" : "Failed")}");
 
         if (canConnect)
         {
-            // Try to read formats
             var formats = dbContext.Formats.ToList();
             Console.WriteLine($"Retrieved {formats.Count} formats from database:");
             foreach (var format in formats)
             {
                 Console.WriteLine($"- ID: {format.Id}, Name: {format.Name}");
             }
-
-            // Try to count cards (if any)
+            
             int cardCount = dbContext.Set<ManaStorm.Models.Card>().Count();
             Console.WriteLine($"Total cards in database: {cardCount}");
         }
@@ -68,5 +66,6 @@ using (var scope = app.Services.CreateScope())
         Console.WriteLine($"Database test failed with error: {ex.Message}");
     }
 }
+
 
 app.Run();
