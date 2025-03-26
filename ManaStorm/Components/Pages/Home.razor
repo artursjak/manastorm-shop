@@ -99,7 +99,7 @@
         <div class="card-results">
             @foreach (var card in Cards)
             {
-                <div class="card-item">
+                <div class="card-item" @onclick="() => NavigateToCardDetails(card.Id)">
                     <div class="card-image">
                         @if (!string.IsNullOrEmpty(card.OriginalImageUrl))
                         {
@@ -262,4 +262,9 @@
         await LoadCardsAsync();
     }
     
+
+    private void NavigateToCardDetails(long cardId)
+    {
+        NavigationManager.NavigateTo($"/card-details/{cardId}");
+    }
 }
