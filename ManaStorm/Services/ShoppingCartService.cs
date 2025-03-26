@@ -93,6 +93,17 @@ public async Task AddToCart(Card card, int quantity = 1)
         }
     }
 
+    public async Task ClearCart()
+    {
+        await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", StorageKey);
+        NotifyCartChanged();
+    }
+
+    public async Task<int> GetCartItemCount()
+    {
+        var items = await GetCartItems();
+        return items.Sum(i => i.Quantity);
+    }
     
 }
 
