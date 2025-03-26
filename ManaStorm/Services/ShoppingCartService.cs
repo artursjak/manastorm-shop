@@ -104,7 +104,19 @@ public async Task AddToCart(Card card, int quantity = 1)
         var items = await GetCartItems();
         return items.Sum(i => i.Quantity);
     }
-    
+    private async Task SaveCart(List<CartItem> items)
+    {
+        var options = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNameCaseInsensitive = true
+        };
+        
+        var json = JsonSerializer.Serialize(items, options);
+        await _jsRuntime.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
+    }
+
+    private void NotifyCartChanged() => OnCartChanged?.Invoke();
 }
 
     
