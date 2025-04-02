@@ -5,13 +5,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ManaStorm.ModelsDTO;
 
 namespace ManaStorm.Services
 {
     public interface ICardService
     {
         Task<Card> GetCardByIdAsync(long cardId);
-        Task<CardSearchResult> GetCardsAsync(
+        Task<List<CardDTO>> GetCardsAsync(
             int pageSize,
             int pageNumber,
             string searchText,
@@ -34,13 +35,14 @@ namespace ManaStorm.Services
     public class CardService : ICardService
     {
         private readonly MyDbContext _dbContext;
+        private readonly CardCacheService _cardCacheService;
 
         public CardService(MyDbContext dbContext)
         {
             _dbContext = dbContext;
         }
 
-        public async Task<CardSearchResult> GetCardsAsync(
+        public async Task<List<CardDTO>> GetCardsAsync(
             int pageSize,
             int pageNumber,
             string searchText,
@@ -59,90 +61,27 @@ namespace ManaStorm.Services
             int minToughness,
             int maxToughness)
         {
-            // Apply all database-side filters first
-            var query = _dbContext.Set<Card>().AsQueryable();
             
-            query = query.Where (c => c.OriginalImageUrl != null);
+            var allCards = await _cardCacheService.GetAllCardsAsync(); // Ensure it's not null
 
-            // Text filters
-            if (!string.IsNullOrEmpty(searchText))
-            {
-                query = query.Where(c => c.Name.Contains(searchText) || c.Text.Contains(searchText));
-            }
-
-            if (!string.IsNullOrEmpty(cardType))
-            {
-                query = query.Where(c => c.Type.Contains(cardType));
-            }
-
-            // Rarity filter
-            if (!string.IsNullOrEmpty(rarity))
-            {
-                query = query.Where(c => c.RarityCodeNavigation.Name == rarity);
-            }
-
-            // Color filters
-            if (isWhite || isBlue || isBlack || isRed || isGreen || isColorless)
-            {
-                query = query.Where(c =>
-                    (isWhite && c.CardColors.Any(cc => cc.Color.Code == "W")) ||
-                    (isBlue && c.CardColors.Any(cc => cc.Color.Code == "U")) ||
-                    (isBlack && c.CardColors.Any(cc => cc.Color.Code == "B")) ||
-                    (isRed && c.CardColors.Any(cc => cc.Color.Code == "R")) ||
-                    (isGreen && c.CardColors.Any(cc => cc.Color.Code == "G")) ||
-                    (isColorless && !c.CardColors.Any())
-                );
-            }
-
-            // Execute query and pull results for client-side processing
-            var filteredCards = await query.OrderBy(c => c.Name).ToListAsync();
-
-            // Apply client-side filters using List operations instead of expression trees
-            var results = filteredCards;
-
-            // Mana Value filter
-            if (minManaValue > 0 || maxManaValue < 7)
-            {
-                results = results.Where(c =>
-                    !string.IsNullOrEmpty(c.ConvertedManaCost) &&
-                    double.TryParse(c.ConvertedManaCost, out double cmc) &&
-                    cmc >= minManaValue && cmc <= maxManaValue).ToList();
-            }
-
-            // Power filter
-            if (minPower > 0 || maxPower < 99)
-            {
-                results = results.Where(c =>
-                    !string.IsNullOrEmpty(c.Power) &&
-                    int.TryParse(c.Power, out int p) &&
-                    p >= minPower && p <= maxPower).ToList();
-            }
-
-            // Toughness filter
-            if (minToughness > 0 || maxToughness < 99)
-            {
-                results = results.Where(c =>
-                    !string.IsNullOrEmpty(c.Toughness) &&
-                    int.TryParse(c.Toughness, out int t) &&
-                    t >= minToughness && t <= maxToughness).ToList();
-            }
-
-            // Get total count for pagination
-            var totalCount = results.Count;
-            var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
-
-            // Apply pagination
-            var cards = results
+            var filteredCards = allCards
+                .Where(c => string.IsNullOrEmpty(searchText) || c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                .Where(c => string.IsNullOrEmpty(cardType) || c.Type.Contains(cardType, StringComparison.OrdinalIgnoreCase))
+                .Where(c => string.IsNullOrEmpty(rarity) || c.RarityCode == rarity)
+                .Where(c =>
+                    (!isWhite || c.Color.Contains("White")) &&
+                    (!isBlue || c.Color.Contains("Blue")) &&
+                    (!isBlack || c.Color.Contains("Black")) &&
+                    (!isRed || c.Color.Contains("Red")) &&
+                    (!isGreen || c.Color.Contains("Green")) &&
+                    (!isColorless || c.Color.Contains("Colorless")))
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
 
-            return new CardSearchResult
-            {
-                Cards = cards,
-                TotalPages = totalPages > 0 ? totalPages : 1
-            };
+            return filteredCards ?? new List<CardDTO>(); // Ensure the return value is never null
         }
+
 
         public async Task<Card> GetCardByIdAsync(long cardId)
         {
