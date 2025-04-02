@@ -1,6 +1,9 @@
 using ManaStorm.Components;
 using ManaStorm.Data;
+using ManaStorm.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,11 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
+builder.Services.AddMemoryCache(); // Enables in-memory caching
+builder.Services.AddSingleton<CardCacheService>(); // Register the cache service
+builder.Services.AddScoped<ICardService, CardService>();
+
+
 builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
 builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
 
@@ -20,6 +28,15 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
+
+
+// Preload cache at app startup
+using (var scope = app.Services.CreateScope())
+{
+    var cardCacheService = scope.ServiceProvider.GetRequiredService<CardCacheService>();
+    await cardCacheService.GetAllCardsAsync(); // Load data into memory
+}
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
