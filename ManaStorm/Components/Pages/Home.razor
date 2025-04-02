@@ -4,6 +4,7 @@
 @inject ManaStorm.Services.ICardService CardService
 @inject IJSRuntime JS
 @rendermode InteractiveServer
+@using System.Timers
 
 <link href="home.css" rel="stylesheet" />
 
@@ -16,26 +17,26 @@
     <div class="search-section">
         <div class="search-bar">
             <input type="text" @bind-value="SearchText" @bind-value:event="oninput"
+                   @onkeyup="HandleSearchInput"
                    placeholder="Search cards by name, type, or text..." class="search-input" />
-            <button class="search-button">Search</button>
         </div>
 
         <div class="filters">
             <div class="filter-group">
                 <h4>Card Colors</h4>
                 <div class="color-filters">
-                    <label><input type="checkbox" @bind="IsWhite" /> White</label>
-                    <label><input type="checkbox" @bind="IsBlue" /> Blue</label>
-                    <label><input type="checkbox" @bind="IsBlack" /> Black</label>
-                    <label><input type="checkbox" @bind="IsRed" /> Red</label>
-                    <label><input type="checkbox" @bind="IsGreen" /> Green</label>
-                    <label><input type="checkbox" @bind="IsColorless" /> Colorless</label>
+                    <label><input type="checkbox" @onchange="async (e) => { IsWhite = (bool)e.Value; await ApplyFiltersDebounced(); }" checked="@IsWhite" /> White</label>
+                    <label><input type="checkbox" @onchange="async (e) => { IsBlue = (bool)e.Value; await ApplyFiltersDebounced(); }" checked="@IsBlue" /> Blue</label>
+                    <label><input type="checkbox" @onchange="async (e) => { IsBlack = (bool)e.Value; await ApplyFiltersDebounced(); }" checked="@IsBlack" /> Black</label>
+                    <label><input type="checkbox" @onchange="async (e) => { IsRed = (bool)e.Value; await ApplyFiltersDebounced(); }" checked="@IsRed" /> Red</label>
+                    <label><input type="checkbox" @onchange="async (e) => { IsGreen = (bool)e.Value; await ApplyFiltersDebounced(); }" checked="@IsGreen" /> Green</label>
+                    <label><input type="checkbox" @onchange="async (e) => { IsColorless = (bool)e.Value; await ApplyFiltersDebounced(); }" checked="@IsColorless" /> Colorless</label>
                 </div>
             </div>
 
             <div class="filter-group">
                 <h4>Card Type</h4>
-                <select @bind="SelectedCardType" class="form-select">
+                <select value="@SelectedCardType" @onchange="async (e) => { SelectedCardType = e.Value?.ToString() ?? string.Empty; await ApplyFiltersDebounced(); }" class="form-select">
                     <option value="">All Types</option>
                     <option value="Creature">Creature</option>
                     <option value="Instant">Instant</option>
@@ -49,7 +50,7 @@
 
             <div class="filter-group">
                 <h4>Rarity</h4>
-                <select @bind="SelectedRarity" class="form-select">
+                <select value="@SelectedRarity" @onchange="async (e) => { SelectedRarity = e.Value?.ToString() ?? string.Empty; await ApplyFiltersDebounced(); }" class="form-select">
                     <option value="">All Rarities</option>
                     <option value="Common">Common</option>
                     <option value="Uncommon">Uncommon</option>
@@ -63,32 +64,37 @@
             <div class="filter-group">
                 <h4>Mana Value</h4>
                 <div class="number-filter">
-                    <input type="number" min="0" max="15" @bind="MinManaValue" class="number-input" />
+                    <input type="number" min="0" max="15" value="@MinManaValue" 
+                           @onchange="async (e) => { MinManaValue = Convert.ToInt32(e.Value); await ApplyFiltersDebounced(); }" class="number-input" />
                     <span>to</span>
-                    <input type="number" min="0" max="15" @bind="MaxManaValue" class="number-input" />
+                    <input type="number" min="0" max="15" value="@MaxManaValue" 
+                           @onchange="async (e) => { MaxManaValue = Convert.ToInt32(e.Value); await ApplyFiltersDebounced(); }" class="number-input" />
                 </div>
             </div>
 
             <div class="filter-group">
                 <h4>Power</h4>
                 <div class="number-filter">
-                    <input type="number" min="0" max="99" @bind="MinPower" class="number-input" />
+                    <input type="number" min="0" max="99" value="@MinPower"
+                           @onchange="async (e) => { MinPower = Convert.ToInt32(e.Value); await ApplyFiltersDebounced(); }" class="number-input" />
                     <span>to</span>
-                    <input type="number" min="0" max="99" @bind="MaxPower" class="number-input" />
+                    <input type="number" min="0" max="99" value="@MaxPower"
+                           @onchange="async (e) => { MaxPower = Convert.ToInt32(e.Value); await ApplyFiltersDebounced(); }" class="number-input" />
                 </div>
             </div>
 
             <div class="filter-group">
                 <h4>Toughness</h4>
                 <div class="number-filter">
-                    <input type="number" min="0" max="99" @bind="MinToughness" class="number-input" />
+                    <input type="number" min="0" max="99" value="@MinToughness"
+                           @onchange="async (e) => { MinToughness = Convert.ToInt32(e.Value); await ApplyFiltersDebounced(); }" class="number-input" />
                     <span>to</span>
-                    <input type="number" min="0" max="99" @bind="MaxToughness" class="number-input" />
+                    <input type="number" min="0" max="99" value="@MaxToughness"
+                           @onchange="async (e) => { MaxToughness = Convert.ToInt32(e.Value); await ApplyFiltersDebounced(); }" class="number-input" />
                 </div>
             </div>
         </div>
 
-        <button class="apply-filters-btn" @onclick="ApplyFilters">Apply Filters</button>
         <button class="reset-filters-btn" @onclick="ResetFilters">Reset</button>
     </div>
 
@@ -97,53 +103,71 @@
         <p>Found @Cards.Count cards</p>
 
         <div class="card-results">
-            @foreach (var card in Cards)
+            @if (IsLoading)
             {
-                <div class="card-item" @onclick="() => NavigateToCardDetails(card.Id)">
-                    <div class="card-image">
-                        @if (!string.IsNullOrEmpty(card.OriginalImageUrl))
-                        {
-                            <img src="@card.OriginalImageUrl" alt="@card.Name" />
-                        }
-                        else
-                        {
-                            <div class="no-image">No Image</div>
-                        }
+                @for (int i = 0; i < 6; i++)
+                {
+                    <div class="card-item">
+                        <div class="card-skeleton">
+                            <div class="skeleton-title"></div>
+                            <div class="skeleton-type"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text"></div>
+                        </div>
                     </div>
-                    <div class="card-content">
-                        <h4 class="card-title">@card.Name</h4>
-                        <div class="card-type">@card.Type</div>
-                        <div class="card-text">@card.Text</div>
-                        @if (!string.IsNullOrEmpty(card.Power) || !string.IsNullOrEmpty(card.Toughness))
-                        {
-                            <div class="card-stats">@card.Power/@card.Toughness</div>
-                        }
+                }
+            }
+            else
+            {
+                @foreach (var card in Cards)
+                {
+                    <div class="card-item" @onclick="() => NavigateToCardDetails(card.Id)">
+                        <div class="card-image">
+                            @if (!string.IsNullOrEmpty(card.OriginalImageUrl))
+                            {
+                                <img src="@card.OriginalImageUrl" alt="@card.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="no-image">No Image</div>
+                            }
+                        </div>
+                        <div class="card-content">
+                            <h4 class="card-title">@card.Name</h4>
+                            <div class="card-type">@card.Type</div>
+                            <div class="card-text">@card.Text</div>
+                            @if (!string.IsNullOrEmpty(card.Power) || !string.IsNullOrEmpty(card.Toughness))
+                            {
+                                <div class="card-stats">@card.Power/@card.Toughness</div>
+                            }
+                        </div>
                     </div>
-                </div>
+                }
             }
         </div>
 
         <div class="pagination">
             <button type="button" class="page-btn" @onclick="@(async () => await PreviousPage())"
-                    disabled="@(CurrentPage <= 1)">Previous</button>
+                    disabled="@(CurrentPage <= 1 || IsLoading)">Previous</button>
             <span class="page-indicator">Page @CurrentPage of @TotalPages</span>
             <button type="button" class="page-btn" @onclick="@(async () => await NextPage())"
-                    disabled="@(CurrentPage >= TotalPages)">Next</button>
-        </div>
-
-        <div class="debug-info">
-            Current Page: @CurrentPage | Total Pages: @TotalPages
-            <button @onclick="@(() => Console.WriteLine($"Current page: {CurrentPage}"))" class="btn btn-sm">
-                Debug
-            </button>
+                    disabled="@(CurrentPage >= TotalPages || IsLoading)">Next</button>
         </div>
     </div>
+
+    @if (IsLoading)
+    {
+        <div class="loading-overlay">
+            <div class="spinner"></div>
+        </div>
+    }
 </div>
 
 @code {
     private string SearchText { get; set; } = "";
     private bool IsWhite { get; set; }
-    private bool IsBlue { get; set; } = true; // Default selected for blue theme
+    private bool IsBlue { get; set; }
     private bool IsBlack { get; set; }
     private bool IsRed { get; set; }
     private bool IsGreen { get; set; }
@@ -156,17 +180,44 @@
     private int MaxPower { get; set; } = 99;
     private int MinToughness { get; set; } = 0;
     private int MaxToughness { get; set; } = 99;
-    private int PlaceholderResultCount { get; set; } = 42;
 
     private List<Card> Cards { get; set; } = new List<Card>();
-    
+    private bool IsLoading { get; set; } = false;
+
     private int CurrentPage { get; set; } = 1;
     private int TotalPages { get; set; } = 1;
     private int PageSize { get; set; } = 20;
 
+    // Debouncing support
+    private Timer _debounceTimer;
+    private const int DebounceDelay = 400; // milliseconds
+
     protected override async Task OnInitializedAsync()
     {
+        _debounceTimer = new Timer(DebounceDelay);
+        _debounceTimer.AutoReset = false;
+        _debounceTimer.Elapsed += async (sender, args) =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await LoadCardsAsync();
+                StateHasChanged();
+            });
+        };
+
         await LoadCardsAsync();
+    }
+
+    private async Task HandleSearchInput(KeyboardEventArgs args)
+    {
+        await ApplyFiltersDebounced();
+    }
+
+    private async Task ApplyFiltersDebounced()
+    {
+        // Reset the timer if it's already running
+        _debounceTimer.Stop();
+        _debounceTimer.Start();
     }
 
     private async Task ApplyFilters()
@@ -179,13 +230,16 @@
     {
         try
         {
+            IsLoading = true;
+            StateHasChanged();
+
             Console.WriteLine($"Loading page {CurrentPage} with filters applied");
-        
+
             // Log all filter values to help troubleshoot
             Console.WriteLine($"SearchText: {SearchText}, Type: {SelectedCardType}, " +
                               $"Rarity: {SelectedRarity}, Colors: W:{IsWhite} U:{IsBlue} B:{IsBlack} " +
                               $"R:{IsRed} G:{IsGreen} C:{IsColorless}");
-        
+
             var result = await CardService.GetCardsAsync(
                 pageSize: PageSize,
                 pageNumber: CurrentPage,
@@ -206,7 +260,7 @@
                 maxToughness: MaxToughness);
 
             Console.WriteLine($"Received {result.Cards.Count} cards, total pages: {result.TotalPages}");
-        
+
             Cards = result.Cards;
             TotalPages = result.TotalPages;
         }
@@ -216,29 +270,31 @@
             Cards = new List<Card>();
             TotalPages = 1;
         }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
     }
-    
+
     private async Task NextPage()
     {
-        if (CurrentPage < TotalPages)
+        if (CurrentPage < TotalPages && !IsLoading)
         {
             CurrentPage++;
             await LoadCardsAsync();
-            StateHasChanged();
         }
     }
 
     private async Task PreviousPage()
     {
-        if (CurrentPage > 1)
+        if (CurrentPage > 1 && !IsLoading)
         {
             CurrentPage--;
             await LoadCardsAsync();
-            StateHasChanged();
         }
     }
-    
-    
+
     private async Task ResetFilters()
     {
         // Reset existing filter properties
@@ -257,14 +313,18 @@
         MaxPower = 99;
         MinToughness = 0;
         MaxToughness = 99;
-        
+
         // Load cards with reset filters
         await LoadCardsAsync();
     }
-    
 
     private void NavigateToCardDetails(long cardId)
     {
         NavigationManager.NavigateTo($"/card-details/{cardId}");
+    }
+
+    public void Dispose()
+    {
+        _debounceTimer?.Dispose();
     }
 }
