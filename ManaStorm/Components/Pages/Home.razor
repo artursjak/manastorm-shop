@@ -1,5 +1,6 @@
 ﻿@page "/"
 @using ManaStorm.Models
+@using ManaStorm.ModelsDTO
 @inject NavigationManager NavigationManager
 @inject ManaStorm.Services.ICardService CardService
 @inject IJSRuntime JS
@@ -94,10 +95,10 @@
 
     <div class="results-section">
         <h3>Search Results</h3>
-        <p>Found @Cards.Count cards</p>
+        <p>Found @(allCards?.Count() ?? 0) cards</p>
 
         <div class="card-results">
-            @foreach (var card in Cards)
+            @foreach (CardDTO card in allCards)
             {
                 <div class="card-item" @onclick="() => NavigateToCardDetails(card.Id)">
                     <div class="card-image">
@@ -158,7 +159,8 @@
     private int MaxToughness { get; set; } = 99;
     private int PlaceholderResultCount { get; set; } = 42;
 
-    private List<Card> Cards { get; set; } = new List<Card>();
+    private IQueryable<CardDTO> allCards { get; set; } = new List<CardDTO>().AsQueryable();
+
     
     private int CurrentPage { get; set; } = 1;
     private int TotalPages { get; set; } = 1;
@@ -180,12 +182,8 @@
         try
         {
             Console.WriteLine($"Loading page {CurrentPage} with filters applied");
-        
-            // Log all filter values to help troubleshoot
-            Console.WriteLine($"SearchText: {SearchText}, Type: {SelectedCardType}, " +
-                              $"Rarity: {SelectedRarity}, Colors: W:{IsWhite} U:{IsBlue} B:{IsBlack} " +
-                              $"R:{IsRed} G:{IsGreen} C:{IsColorless}");
-        
+            Console.WriteLine($"SearchText: {SearchText}, Type: {SelectedCardType}, Rarity: {SelectedRarity}, Colors: W:{IsWhite} U:{IsBlue} B:{IsBlack} R:{IsRed} G:{IsGreen} C:{IsColorless}");
+
             var result = await CardService.GetCardsAsync(
                 pageSize: PageSize,
                 pageNumber: CurrentPage,
@@ -203,20 +201,27 @@
                 minPower: MinPower,
                 maxPower: MaxPower,
                 minToughness: MinToughness,
-                maxToughness: MaxToughness);
+                maxToughness: MaxToughness) ?? new List<CardDTO>(); // Ensure it's not null
 
-            Console.WriteLine($"Received {result.Cards.Count} cards, total pages: {result.TotalPages}");
-        
-            Cards = result.Cards;
-            TotalPages = result.TotalPages;
+            if (result == null)
+            {
+                Console.WriteLine("Warning: CardService returned null! Initializing an empty list.");
+                result = new List<CardDTO>();
+            }
+
+            allCards = result.AsQueryable();
+            TotalPages = (int)Math.Ceiling((double)(allCards.Count() / PageSize));
+
+            Console.WriteLine($"Received {allCards.Count()} cards, total pages: {TotalPages}");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error in LoadCardsAsync: {ex.Message}");
-            Cards = new List<Card>();
+            allCards = new List<CardDTO>().AsQueryable();
             TotalPages = 1;
         }
     }
+
     
     private async Task NextPage()
     {
