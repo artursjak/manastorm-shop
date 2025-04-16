@@ -1,4 +1,5 @@
 ﻿using ManaStorm.Data;
+using ManaStorm.Models;
 using ManaStorm.ModelsDTO;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
@@ -35,24 +36,32 @@ public class CardCacheService
                 cachedCards = await dbContext.Cards
                     .Include(c => c.CardColors)
                     .ThenInclude(cc => cc.Color)
+                    .Include(c => c.CardTypes)
+                    .ThenInclude(ct => ct.Type)
                     .Select(c => new CardDTO
                     {
                         Id = c.Id,
                         Name = c.Name,
+                        Type = c.Type,
                         OriginalImageUrl = c.OriginalImageUrl,
-                        Color = c.CardColors.FirstOrDefault().Color.Name ?? "Colorless",
-                        RarityCode = c.RarityCode
+                        Color = string.Join("", c.CardColors.Select(cc => cc.Color.Name)),
+                        RarityCode = c.RarityCode,
+                        ManaCost = c.ConvertedManaCost.ToString(),
+                        Power = c.Power,
+                        Toughness = c.Toughness,
+                        Text = c.Text
                     })
                     .ToListAsync();
             }
 
             _memoryCache.Set(CacheKey, cachedCards, _cacheDuration);
-
-            _logger.LogInformation("Cache successfully loaded from database.");
+            _logger.LogInformation($"Cache successfully loaded from database. {cachedCards.Count} cards loaded.");
         }
-
         return cachedCards;
     }
+    
+    
+
 
     public async Task RefreshCacheAsync()
     {
