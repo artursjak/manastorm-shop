@@ -30,6 +30,7 @@ namespace ManaStorm.Services
             int maxPower,
             int minToughness,
             int maxToughness);
+        Task<List<string>> GetCardRaritiesAsync();
     }
 
     public class CardService : ICardService
@@ -140,6 +141,14 @@ namespace ManaStorm.Services
             return cardDetails;
         }
         
+        public async Task<List<string>> GetCardRaritiesAsync()
+        {
+            var allCards = await _cardCacheService.GetAllCardsAsync();
+            return allCards
+                .Select(c => c.RarityCode)
+                .Distinct()
+                .ToList();
+        }
         
     }
 }
