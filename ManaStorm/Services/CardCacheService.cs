@@ -42,7 +42,11 @@ public class CardCacheService
                     {
                         Id = c.Id,
                         Name = c.Name,
-                        Type = c.Type,
+                        TypeList = c.CardTypes
+                            .Select(ct => ct.Type.Name.Trim())
+                            .OrderBy(name => name)
+                            .ToList(),
+                        //Type = string.Join(", ", c.CardTypes.Select(ct => ct.Type.Name.Trim())),
                         OriginalImageUrl = c.OriginalImageUrl,
                         Color = string.Join("", c.CardColors.Select(cc => cc.Color.Name)),
                         RarityCode = c.RarityCode,

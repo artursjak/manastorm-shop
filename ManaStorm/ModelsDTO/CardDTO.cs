@@ -15,4 +15,6 @@ public class CardDTO
     public string RarityCode { get; init; }
     public string ManaCost { get; init; }
     
+    public List<string> TypeList { get; init; } = new();
+    
 }
