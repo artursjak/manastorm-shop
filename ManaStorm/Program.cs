@@ -1,6 +1,9 @@
 using ManaStorm.Components;
 using ManaStorm.Data;
 using Microsoft.EntityFrameworkCore;
+using ManaStorm.Services;
+using Microsoft.AspNetCore.Components.Authorization;
+using Blazored.LocalStorage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,8 +15,15 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
-builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
-builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
+builder.Services.AddScoped<ICardService, CardService>();
+builder.Services.AddScoped<ShoppingCartService>();
+
+// Add authentication services
+builder.Services.AddBlazoredLocalStorage();
+builder.Services.AddScoped<IManaStormLocalStorageService, LocalStorageService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
+builder.Services.AddAuthorizationCore();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -25,20 +35,18 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
 app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-using (var scope = app.Services.CreateScope())
-{
+// Database test code
+using (var scope = app.Services.CreateScope()){
     var services = scope.ServiceProvider;
     try
     {
