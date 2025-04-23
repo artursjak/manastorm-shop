@@ -2,6 +2,13 @@
 @layout EmptyLayout
 @using System.ComponentModel.DataAnnotations
 @using ManaStorm.Components.Layout
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using ManaStorm.Services
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IAuthService AuthService
+@inject IManaStormLocalStorageService LocalStorage
 
 <PageTitle>Login - ManaStorm</PageTitle>
 
@@ -11,10 +18,17 @@
             <h2>Welcome to ManaStorm</h2>
             <p>Enter your credentials to continue</p>
         </div>
-        
+
         <div class="login-form">
-            <EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+            <EditForm Model="loginModel" OnValidSubmit="HandleLogin" FormName="loginForm">
                 <DataAnnotationsValidator/>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger">
+                        @errorMessage
+                    </div>
+                }
 
                 <div class="form-group">
                     <label for="username">Username</label>
@@ -34,7 +48,16 @@
                 </div>
 
                 <div class="form-group">
-                    <button type="submit" class="btn-login">Login</button>
+                    <button type="submit" class="btn-login" disabled="@isProcessing">
+                        @if (isProcessing)
+                        {
+                            <span>Processing...</span>
+                        }
+                        else
+                        {
+                            <span>Login</span>
+                        }
+                    </button>
                 </div>
 
                 <div class="additional-options">
@@ -148,9 +171,14 @@
         transition: all 0.3s ease;
     }
 
-    .btn-login:hover {
+    .btn-login:hover:not([disabled]) {
         background: linear-gradient(90deg, #1a3c5a 0%, #3a325b 100%);
         transform: translateY(-0.125rem);
+    }
+
+    .btn-login[disabled] {
+        opacity: 0.7;
+        cursor: not-allowed;
     }
 
     .additional-options {
@@ -173,20 +201,69 @@
         color: #999;
     }
 
-    :deep(.validation-message) {
+    ::deep(.validation-message) {
         color: #dc3545;
         font-size: 0.8rem;
         margin-top: 0.25rem;
+    }
+
+    .alert {
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+    }
+
+    .alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
     }
 </style>
 
 @code {
     private LoginModel loginModel = new LoginModel();
+    private string errorMessage = string.Empty;
+    private bool isProcessing = false;
 
-    private void HandleLogin()
+    private async Task HandleLogin()
     {
-        // TODO: Implement login logic
-        Console.WriteLine($"Login attempt: {loginModel.Username}");
+        try
+        {
+            isProcessing = true;
+            errorMessage = string.Empty;
+
+            var result = await AuthService.Login(loginModel.Username, loginModel.Password);
+
+            if (result.Success)
+            {
+                // If RememberMe is checked, set a longer expiration
+                if (loginModel.RememberMe)
+                {
+                    await LocalStorage.SetItemAsStringAsync("authTokenExpiration",
+                        DateTime.Now.AddDays(7).ToString("o"));
+                }
+
+                // Refresh the authentication state
+                await ((CustomAuthStateProvider)AuthStateProvider).NotifyUserAuthentication(result.Token);
+
+                // Redirect to home page
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                errorMessage = result.Message;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An error occurred during login. Please try again.";
+            Console.WriteLine($"Login error: {ex.Message}");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
     }
 
     private class LoginModel
@@ -199,5 +276,4 @@
 
         public bool RememberMe { get; set; }
     }
-
 }
