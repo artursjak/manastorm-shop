@@ -31,7 +31,7 @@ namespace ManaStorm.Services
             int minToughness,
             int maxToughness);
         Task<List<string>> GetCardRaritiesAsync();
-        //Task<List<string>> GetCardTypesAsync();
+        Task<List<string>> GetCardTypesAsync();
     }
 
     public class CardService : ICardService
@@ -69,8 +69,9 @@ namespace ManaStorm.Services
             var filteredCards = allCards
                 .Where(c => string.IsNullOrEmpty(searchText) ||
                             c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-                .Where(c => string.IsNullOrEmpty(cardType) ||
-                            c.Type.Contains(cardType, StringComparison.OrdinalIgnoreCase))
+                .Where(c => string.IsNullOrEmpty(cardType)
+                            || c.TypeList
+                                .Any(t => t.Equals(cardType, StringComparison.OrdinalIgnoreCase)))
                 .Where(c => string.IsNullOrEmpty(rarity) || c.RarityCode == rarity)
                 .Where(c =>
                     (!isWhite || c.Color.Contains("White")) &&
@@ -155,5 +156,11 @@ namespace ManaStorm.Services
                 .ToList();
         }
         
+        public async Task<List<string>> GetCardTypesAsync()
+            => await _dbContext.Types
+                .OrderBy(t => t.Name)
+                .Select(t => t.Name)
+                .Distinct()
+                .ToListAsync();
     }
 }
