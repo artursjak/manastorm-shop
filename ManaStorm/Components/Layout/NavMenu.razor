@@ -10,17 +10,14 @@
         <AuthorizeView>
             <Authorized>
                 <li><a href="/cart">Shopping Cart</a></li>
-            </Authorized>
-        </AuthorizeView>
-        <li><a href="/contact">Contact</a></li>
-        <AuthorizeView>
-            <Authorized>
+                <li><a href="/profile">My Profile</a></li>
                 <li><a href="#" @onclick="Logout" @onclick:preventDefault>Logout</a></li>
             </Authorized>
             <NotAuthorized>
                 <li><a href="/login" class="login-button">Log In</a></li>
             </NotAuthorized>
         </AuthorizeView>
+        <li><a href="/contact">Contact</a></li>
     </ul>
 </nav>
 
