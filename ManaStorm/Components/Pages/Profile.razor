@@ -1,14 +1,11 @@
 ﻿@page "/profile"
-@using ManaStorm.Data
-@using ManaStorm.Models
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
-@using Microsoft.EntityFrameworkCore
 @using System.Security.Claims
-@using ManaStorm.Services
+@using ManaStorm.Models
+@using ManaStorm.Data
 @inject AuthenticationStateProvider AuthStateProvider
 @inject MyDbContext DbContext
-@inject ShoppingCartService CartService
 @inject NavigationManager NavigationManager
 @attribute [Authorize]
 @rendermode InteractiveServer
@@ -19,7 +16,7 @@
     <div class="profile-card">
         <div class="profile-header">
             <h2>My Profile</h2>
-            <p>Manage your account information</p>
+            <p>View and manage your account information</p>
         </div>
 
         <div class="profile-content">
@@ -27,49 +24,36 @@
             {
                 <div class="loading">Loading profile information...</div>
             }
-            else
+            else if (user != null)
             {
-                <div class="profile-section">
-                    <h3>Account Information</h3>
-                    <div class="info-row">
-                        <span class="label">Username:</span>
-                        <span class="value">@username</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Email:</span>
-                        <span class="value">@email</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Member Since:</span>
-                        <span class="value">@(createdAt?.ToString("MMMM dd, yyyy") ?? "N/A")</span>
+                <div class="user-info">
+                    <div class="info-section">
+                        <h3>Account Information</h3>
+                        <div class="info-row">
+                            <span class="info-label">Username</span>
+                            <span class="info-value">@user.Username</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email</span>
+                            <span class="info-value">@user.Email</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Account Created</span>
+                            <span class="info-value">@(user.CreatedAt?.ToString("MMMM d, yyyy") ?? "N/A")</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="profile-section">
-                    <h3>Shopping Cart Summary</h3>
-                    @if (cartItems.Count > 0)
-                    {
-                        <div class="info-row">
-                            <span class="label">Items in Cart:</span>
-                            <span class="value">@cartItems.Count</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="label">Total Cards:</span>
-                            <span class="value">@cartItems.Sum(item => item.Quantity)</span>
-                        </div>
-                        <button class="btn-view-cart" @onclick="NavigateToCart">View Full Cart</button>
-                    }
-                    else
-                    {
-                        <p class="empty-message">Your cart is currently empty.</p>
-                        <button class="btn-view-cart" @onclick="NavigateToHome">Browse Collection</button>
-                    }
+                <div class="profile-actions">
+                    <button @onclick="NavigateToCart" class="btn-action">View Cart</button>
                 </div>
             }
-        </div>
-
-        <div class="profile-actions">
-            <button class="btn-logout" @onclick="Logout">Logout</button>
+            else
+            {
+                <div class="error-message">
+                    Unable to load profile information. Please try again later.
+                </div>
+            }
         </div>
     </div>
 </div>
@@ -80,7 +64,6 @@
         justify-content: center;
         align-items: flex-start;
         min-height: 100vh;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         padding: 1rem;
     }
 
@@ -119,21 +102,27 @@
         color: #333;
     }
 
-    .profile-section {
+    .loading {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+    }
+
+    .user-info {
         margin-bottom: 2rem;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 1.5rem;
     }
 
-    .profile-section:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
+    .info-section {
+        margin-bottom: 1.5rem;
     }
 
-    .profile-section h3 {
-        font-size: 1.3rem;
+    .info-section h3 {
+        margin-top: 0;
         margin-bottom: 1rem;
+        font-size: 1.2rem;
         color: #2b5876;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 0.5rem;
     }
 
     .info-row {
@@ -141,35 +130,26 @@
         margin-bottom: 0.75rem;
     }
 
-    .label {
-        font-weight: 600;
-        width: 40%;
+    .info-label {
+        flex: 0 0 40%;
+        font-weight: 500;
+        color: #555;
     }
 
-    .value {
-        flex: 1;
-    }
-
-    .empty-message {
-        color: #666;
-        font-style: italic;
-    }
-
-    .loading {
-        text-align: center;
-        padding: 2rem 0;
-        color: #666;
+    .info-value {
+        flex: 0 0 60%;
     }
 
     .profile-actions {
-        padding: 1.5rem;
-        background-color: #f9f9f9;
-        text-align: center;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
     }
 
-    .btn-logout {
+    .btn-action {
         padding: 0.75rem 1.5rem;
-        background: linear-gradient(90deg, #d9534f 0%, #c9302c 100%);
+        background: linear-gradient(90deg, #2b5876 0%, #4e4376 100%);
         color: white;
         border: none;
         border-radius: 0.25rem;
@@ -179,94 +159,72 @@
         transition: all 0.3s ease;
     }
 
-    .btn-logout:hover {
-        background: linear-gradient(90deg, #c9302c 0%, #ac2925 100%);
-    }
-
-    .btn-view-cart {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        background: linear-gradient(90deg, #2b5876 0%, #4e4376 100%);
-        color: white;
-        border: none;
-        border-radius: 0.25rem;
-        font-size: 0.9rem;
-        font-weight: 500;
-        cursor: pointer;
-        margin-top: 1rem;
-        transition: all 0.3s ease;
-    }
-
-    .btn-view-cart:hover {
+    .btn-action:hover {
         background: linear-gradient(90deg, #1a3c5a 0%, #3a325b 100%);
+        transform: translateY(-0.125rem);
+    }
+
+    .error-message {
+        text-align: center;
+        padding: 1.5rem;
+        color: #721c24;
+        background-color: #f8d7da;
+        border-radius: 0.25rem;
     }
 </style>
 
 @code {
+    private User user;
     private bool isLoading = true;
-    private string username = string.Empty;
-    private string email = string.Empty;
-    private DateTime? createdAt;
-    private List<CartItem> cartItems = new List<CartItem>();
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadUserProfile();
-        await LoadCartItems();
-        isLoading = false;
-    }
-
-    private async Task LoadUserProfile()
-    {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity.IsAuthenticated)
+        try
         {
-            username = user.Identity.Name ?? "Unknown";
-            email = user.FindFirst(ClaimTypes.Email)?.Value ?? "No email available";
-            
-            var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+            // Get the current authenticated user
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var userClaims = authState.User;
+
+            if (userClaims.Identity?.IsAuthenticated == true)
             {
-                var userDetails = await DbContext.Users.FindAsync(userId);
-                if (userDetails != null)
+                // Get the user ID from claims
+                var userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier);
+                
+                if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
                 {
-                    createdAt = userDetails.CreatedAt;
+                    // Fetch user details from database
+                    user = await DbContext.Users.FindAsync(userId);
+                }
+                else
+                {
+                    // Handle case where user is authenticated but we can't get their ID
+                    // This happens with the hardcoded admin user
+                    var username = userClaims.FindFirst(ClaimTypes.Name)?.Value;
+                    if (username == "admin")
+                    {
+                        user = new User
+                        {
+                            Id = 0,
+                            Username = "admin",
+                            Email = userClaims.FindFirst(ClaimTypes.Email)?.Value ?? "admin@example.com",
+                            CreatedAt = DateTime.Now
+                        };
+                    }
                 }
             }
         }
-        else
+        catch (Exception ex)
         {
-            NavigationManager.NavigateTo("/login");
+            Console.WriteLine($"Error loading profile: {ex.Message}");
         }
-    }
-
-    private async Task LoadCartItems()
-    {
-        cartItems = await CartService.GetCartItemsAsync();
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     private void NavigateToCart()
     {
         NavigationManager.NavigateTo("/cart");
-    }
-
-    private void NavigateToHome()
-    {
-        NavigationManager.NavigateTo("/");
-    }
-
-    private async Task Logout()
-    {
-        var authService = (IAuthService)AuthStateProvider.GetType().GetField("_authService", 
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(AuthStateProvider);
-        
-        if (authService != null)
-        {
-            await authService.Logout();
-        }
-        
-        NavigationManager.NavigateTo("/");
     }
 }
