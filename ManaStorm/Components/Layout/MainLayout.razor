@@ -1,25 +1,54 @@
 ﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 
 <div class="page">
-    <div class="sidebar">
-        <NavMenu/>
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+    <AuthorizeView>
+        <Authorized>
+            <NavMenu />
+            <div class="main-content">
+                <main>
+                    @Body
+                </main>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <NavMenu />
+            <div class="main-content">
+                <main>
+                    @Body
+                </main>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
 </div>
 
-<Footer />
+<style>
+    .page {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #051937 0%, #061f3a 100%);
+        color: #e0f0ff;
+    }
 
-<div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
-    <a class="dismiss">🗙</a>
-</div>
+    .main-content {
+        margin-top: 5rem;
+        flex: 1;
+        padding: 1rem;
+        width: 100%;
+        max-width: 1200px;
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    main {
+        margin-bottom: 2rem;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+    .main-content {
+        padding: 0.5rem;
+    }
+}
+</style>

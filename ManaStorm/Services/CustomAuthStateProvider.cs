@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.JSInterop;
 
 namespace ManaStorm.Services
 {
@@ -10,6 +11,7 @@ namespace ManaStorm.Services
     {
         private readonly IManaStormLocalStorageService _localStorage;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
+        private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
         public CustomAuthStateProvider(IManaStormLocalStorageService localStorage)
         {
@@ -18,40 +20,48 @@ namespace ManaStorm.Services
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
-            var token = await _localStorage.GetItemAsStringAsync("authToken");
-            var identity = new ClaimsIdentity();
-
-            if (!string.IsNullOrEmpty(token))
+            try
             {
-                try
+                var token = await _localStorage.GetItemAsStringAsync("authToken");
+                var identity = new ClaimsIdentity();
+
+                if (!string.IsNullOrEmpty(token))
                 {
-                    // Validate token expiration
-                    var expiration = await _localStorage.GetItemAsStringAsync("authTokenExpiration");
-                    if (!string.IsNullOrEmpty(expiration) &&
-                        DateTime.TryParse(expiration, out DateTime expirationDate) &&
-                        expirationDate > DateTime.Now)
+                    try
                     {
-                        // Add claims from token
-                        var tokenData = _tokenHandler.ReadJwtToken(token);
-                        identity = new ClaimsIdentity(tokenData.Claims, "jwt");
+                        // Validate token expiration
+                        var expiration = await _localStorage.GetItemAsStringAsync("authTokenExpiration");
+                        if (!string.IsNullOrEmpty(expiration) &&
+                            DateTime.TryParse(expiration, out DateTime expirationDate) &&
+                            expirationDate > DateTime.Now)
+                        {
+                            // Add claims from token
+                            var tokenData = _tokenHandler.ReadJwtToken(token);
+                            identity = new ClaimsIdentity(tokenData.Claims, "jwt");
+                        }
+                        else
+                        {
+                            // Token expired, clear it
+                            await _localStorage.RemoveItemAsync("authToken");
+                            await _localStorage.RemoveItemAsync("authTokenExpiration");
+                        }
                     }
-                    else
+                    catch
                     {
-                        // Token expired, clear it
+                        // Invalid token
                         await _localStorage.RemoveItemAsync("authToken");
                         await _localStorage.RemoveItemAsync("authTokenExpiration");
                     }
                 }
-                catch
-                {
-                    // Invalid token
-                    await _localStorage.RemoveItemAsync("authToken");
-                    await _localStorage.RemoveItemAsync("authTokenExpiration");
-                }
-            }
 
-            var user = new ClaimsPrincipal(identity);
-            return new AuthenticationState(user);
+                var user = new ClaimsPrincipal(identity);
+                return new AuthenticationState(user);
+            }
+            catch (InvalidOperationException)
+            {
+                // Return anonymous state when JS interop is not available (static rendering)
+                return _anonymousState;
+            }
         }
 
         public async Task NotifyUserAuthentication(string token)
