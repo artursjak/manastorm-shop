@@ -15,22 +15,23 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
-builder.Services.AddScoped<ICardService, CardService>();
-builder.Services.AddScoped<ShoppingCartService>();
+// Add services to the container - only register once
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
 
-// Add authentication services
+// Register application services
+builder.Services.AddScoped<ICardService, CardService>();
+
+// Authentication and storage services
 builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddScoped<IManaStormLocalStorageService, LocalStorageService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddAuthorizationCore();
+
+// Other application services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShoppingCartService>();
-
-
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
 
 var app = builder.Build();
 
@@ -77,6 +78,5 @@ using (var scope = app.Services.CreateScope()){
         Console.WriteLine($"Database test failed with error: {ex.Message}");
     }
 }
-
 
 app.Run();
