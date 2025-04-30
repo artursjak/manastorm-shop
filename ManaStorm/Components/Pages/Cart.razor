@@ -1,8 +1,12 @@
 ﻿@page "/cart"
 @using ManaStorm.Services
 @using ManaStorm.Models
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
 @inject ShoppingCartService CartService
 @inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize]
 @rendermode InteractiveServer
 
 <PageTitle>Shopping Cart - ManaStorm</PageTitle>
@@ -249,34 +253,37 @@
 </style>
 
 @code {
-    private List<ShoppingCartService.CartItem> cartItems = new List<ShoppingCartService.CartItem>();
+    private List<CartItem> cartItems = new List<CartItem>();
+    private bool isLoading = true;
 
     protected override async Task OnInitializedAsync()
     {
-        // Load cart items from service
-        cartItems = await CartService.GetCartItemsAsync();
-
-        // Register for cart changes
         CartService.OnCartChanged += StateHasChanged;
+        await LoadCartItems();
+    }
+
+    private async Task LoadCartItems()
+    {
+        isLoading = true;
+        cartItems = await CartService.GetCartItemsAsync();
+        isLoading = false;
     }
 
     private async Task UpdateQuantityAsync(long cardId, int change)
     {
-        var item = cartItems.FirstOrDefault(i => i.Card.Id == cardId);
+        var item = cartItems.FirstOrDefault(i => i.CardId == cardId);
         if (item != null)
         {
             int newQuantity = item.Quantity + change;
             await CartService.UpdateQuantityAsync((int)cardId, newQuantity);
-            // Refresh cart items
-            cartItems = await CartService.GetCartItemsAsync();
+            await LoadCartItems();
         }
     }
 
     private async Task RemoveItemAsync(long cardId)
     {
         await CartService.RemoveFromCartAsync((int)cardId);
-        // Refresh cart items
-        cartItems = await CartService.GetCartItemsAsync();
+        await LoadCartItems();
     }
 
     private void Checkout()

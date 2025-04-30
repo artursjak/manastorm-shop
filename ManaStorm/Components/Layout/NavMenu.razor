@@ -1,12 +1,26 @@
-﻿@* NavMenu.razor *@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
 <nav class="navbar">
     <a href="/" class="brand">
         <img src="logo.PNG" class="logo" alt="Logo" />
     </a>
     <ul>
-        <li><a href="/cart">Shopping Cart</a></li>
+        <AuthorizeView>
+            <Authorized>
+                <li><a href="/cart">Shopping Cart</a></li>
+            </Authorized>
+        </AuthorizeView>
         <li><a href="/contact">Contact</a></li>
-        <li><a href="/login" class="login-button">Log In</a></li>
+        <AuthorizeView>
+            <Authorized>
+                <li><a href="#" @onclick="Logout" @onclick:preventDefault>Logout</a></li>
+            </Authorized>
+            <NotAuthorized>
+                <li><a href="/login" class="login-button">Log In</a></li>
+            </NotAuthorized>
+        </AuthorizeView>
     </ul>
 </nav>
 
@@ -72,3 +86,11 @@
         object-fit: contain;
     }
     </style>
+
+@code {
+    private async Task Logout()
+    {
+        await AuthService.Logout();
+        NavigationManager.NavigateTo("/");
+    }
+}

@@ -24,6 +24,9 @@ builder.Services.AddScoped<IManaStormLocalStorageService, LocalStorageService>()
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddAuthorizationCore();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ShoppingCartService>();
+
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
