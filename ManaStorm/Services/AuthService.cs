@@ -33,13 +33,25 @@ namespace ManaStorm.Services
 
             if (user != null)
             {
-                var token = GenerateJwtToken(user);
-                return new AuthResult
+                // Add password verification - only generate token if password matches
+                if (user.Password == password)
                 {
-                    Success = true,
-                    Token = token,
-                    Message = "Login successful"
-                };
+                    var token = GenerateJwtToken(user);
+                    return new AuthResult
+                    {
+                        Success = true,
+                        Token = token,
+                        Message = "Login successful"
+                    };
+                }
+                else
+                {
+                    return new AuthResult
+                    {
+                        Success = false,
+                        Message = "Invalid username or password"
+                    };
+                }
             }
 
             // Fallback to hardcoded admin account for development
