@@ -69,9 +69,15 @@ namespace ManaStorm.Services
             var filteredCards = allCards
                 .Where(c => string.IsNullOrEmpty(searchText) ||
                             c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-                .Where(c => string.IsNullOrEmpty(cardType)
-                            || c.TypeList
-                                .Any(t => t.Equals(cardType, StringComparison.OrdinalIgnoreCase)))
+                // .Where(c => string.IsNullOrEmpty(cardType)
+                //             || c.TypeList
+                //                 .Any(t => t.Equals(cardType, StringComparison.OrdinalIgnoreCase)))
+                .Where(c => {
+                    bool hasType = string.IsNullOrEmpty(cardType) ||
+                                   c.TypeList.Any(t => t.Equals(cardType, StringComparison.OrdinalIgnoreCase));
+                    // Console.WriteLine($"Card: {c.Name}, CardType: {cardType}, TypeList: {string.Join(",", c.TypeList)}, Matches: {hasType}"); LOGGING
+                    return hasType;
+                })
                 .Where(c => string.IsNullOrEmpty(rarity) || c.RarityCode == rarity)
                 .Where(c =>
                     (!isWhite || c.Color.Contains("White")) &&
@@ -97,11 +103,13 @@ namespace ManaStorm.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    Type = c.Type,
+                    Type = string.Join(", ", c.TypeList),
                     RarityCode = c.RarityCode,
                     Power = c.Power,
                     Toughness = c.Toughness,
-                    OriginalImageUrl = c.OriginalImageUrl
+                    OriginalImageUrl = c.OriginalImageUrl,
+                    Text = c.Text,
+                    TypeList = c.TypeList
                 })
                 .ToList();
 
@@ -111,7 +119,7 @@ namespace ManaStorm.Services
                 TotalPages = totalPages
             };
         }
-
+    
 
 
         public async Task<Card> GetCardByIdAsync(long cardId)
@@ -155,12 +163,13 @@ namespace ManaStorm.Services
                 .Distinct()
                 .ToList();
         }
-        
+
         public async Task<List<string>> GetCardTypesAsync()
             => await _dbContext.Types
                 .OrderBy(t => t.Name)
-                .Select(t => t.Name)
+                .Select(t => t.Name.Trim()) // Add Trim() here
                 .Distinct()
                 .ToListAsync();
-    }
+
+}
 }
