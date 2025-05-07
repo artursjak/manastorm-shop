@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Http;
 using Microsoft.JSInterop;
 
 namespace ManaStorm.Services
@@ -10,18 +11,32 @@ namespace ManaStorm.Services
     public class CustomAuthStateProvider : AuthenticationStateProvider
     {
         private readonly IManaStormLocalStorageService _localStorage;
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
         private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
-        public CustomAuthStateProvider(IManaStormLocalStorageService localStorage)
+        public CustomAuthStateProvider(IManaStormLocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
         {
             _localStorage = localStorage;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
             try
             {
+                // First check if we have a user identity from cookie auth
+                if (_httpContextAccessor.HttpContext != null)
+                {
+                    // Check if the user is authenticated via cookies
+                    var user = _httpContextAccessor.HttpContext.User;
+                    if (user.Identity != null && user.Identity.IsAuthenticated)
+                    {
+                        return new AuthenticationState(user);
+                    }
+                }
+
+                // Fall back to checking local storage token
                 var token = await _localStorage.GetItemAsStringAsync("authToken");
                 var identity = new ClaimsIdentity();
 
@@ -54,8 +69,8 @@ namespace ManaStorm.Services
                     }
                 }
 
-                var user = new ClaimsPrincipal(identity);
-                return new AuthenticationState(user);
+                var tokenUser = new ClaimsPrincipal(identity);
+                return new AuthenticationState(tokenUser);
             }
             catch (InvalidOperationException)
             {

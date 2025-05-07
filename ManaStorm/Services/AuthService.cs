@@ -6,6 +6,9 @@ using System.Text;
 using System.Threading.Tasks;
 using ManaStorm.Data;
 using ManaStorm.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -17,12 +20,18 @@ namespace ManaStorm.Services
         private readonly IConfiguration _configuration;
         private readonly IManaStormLocalStorageService _localStorage;
         private readonly MyDbContext _dbContext;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public AuthService(IConfiguration configuration, IManaStormLocalStorageService localStorage, MyDbContext dbContext)
+        public AuthService(
+            IConfiguration configuration, 
+            IManaStormLocalStorageService localStorage, 
+            MyDbContext dbContext,
+            IHttpContextAccessor httpContextAccessor)
         {
             _configuration = configuration;
             _localStorage = localStorage;
             _dbContext = dbContext;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<AuthResult> Login(string username, string password)
@@ -37,6 +46,10 @@ namespace ManaStorm.Services
                 if (user.Password == password)
                 {
                     var token = GenerateJwtToken(user);
+                    
+                    // Don't create cookie here - we'll do it in a controller endpoint
+                    // instead of directly inside the component
+                    
                     return new AuthResult
                     {
                         Success = true,
@@ -59,6 +72,7 @@ namespace ManaStorm.Services
             {
                 var adminUser = new User { Id = 0, Username = "admin", Email = "admin@example.com" };
                 var token = GenerateJwtToken(adminUser);
+                
                 return new AuthResult
                 {
                     Success = true,
@@ -102,6 +116,7 @@ namespace ManaStorm.Services
             await _dbContext.SaveChangesAsync();
 
             var token = GenerateJwtToken(newUser);
+            
             return new AuthResult
             {
                 Success = true,
@@ -114,6 +129,12 @@ namespace ManaStorm.Services
         {
             await _localStorage.RemoveItemAsync("authToken");
             await _localStorage.RemoveItemAsync("authTokenExpiration");
+            
+            // Sign out of cookie authentication
+            if (_httpContextAccessor.HttpContext != null)
+            {
+                await _httpContextAccessor.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
         }
 
         private string GenerateJwtToken(User user)
