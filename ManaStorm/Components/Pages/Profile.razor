@@ -5,9 +5,11 @@
 @using ManaStorm.Models
 @using ManaStorm.Data
 @using System.Threading.Tasks
+@using ManaStorm.Services
 @inject AuthenticationStateProvider AuthStateProvider
 @inject MyDbContext DbContext
 @inject NavigationManager NavigationManager
+@inject IAuthService AuthService
 @rendermode InteractiveServer
 
 <PageTitle>My Profile - ManaStorm</PageTitle>
@@ -52,6 +54,7 @@
 
                 <div class="profile-actions">
                     <button @onclick="NavigateToCart" class="btn-action">View Cart</button>
+                    <button @onclick="Logout" class="btn-action" style="margin-left:1rem;">Log Out</button>
                 </div>
             }
             else
@@ -229,5 +232,11 @@
     private void NavigateToCart()
     {
         NavigationManager.NavigateTo("/cart");
+    }
+
+    private async Task Logout()
+    {
+        await AuthService.Logout();
+        NavigationManager.NavigateTo("/", true);
     }
 }
