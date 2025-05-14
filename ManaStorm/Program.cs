@@ -1,10 +1,13 @@
 using ManaStorm.Components;
 using ManaStorm.Data;
+using ManaStorm.Services;
 using Microsoft.EntityFrameworkCore;
 using ManaStorm.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +19,16 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
-// Add services to the container - only register once
+
+builder.Services.AddMemoryCache(); // Enables in-memory caching
+builder.Services.AddSingleton<CardCacheService>(); // Register the cache service
+builder.Services.AddScoped<ICardService, CardService>();
+
+
+builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
+builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
+
+// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -42,6 +54,15 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShoppingCartService>();
 
 var app = builder.Build();
+
+
+// Preload cache at app startup
+using (var scope = app.Services.CreateScope())
+{
+    var cardCacheService = scope.ServiceProvider.GetRequiredService<CardCacheService>();
+    await cardCacheService.GetAllCardsAsync(); // Load data into memory
+}
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
