@@ -77,7 +77,7 @@
     }
     private async Task AddToCart()
     {
-        await CartService.AddToCartAsync(Card);
+        await CartService.AddToCartAsync((int)Card.Id);
         NavigationManager.NavigateTo("/cart");
         ;
     }

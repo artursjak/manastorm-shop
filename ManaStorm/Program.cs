@@ -2,6 +2,10 @@ using ManaStorm.Components;
 using ManaStorm.Data;
 using ManaStorm.Services;
 using Microsoft.EntityFrameworkCore;
+using ManaStorm.Services;
+using Microsoft.AspNetCore.Components.Authorization;
+using Blazored.LocalStorage;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -15,6 +19,7 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
+
 builder.Services.AddMemoryCache(); // Enables in-memory caching
 builder.Services.AddSingleton<CardCacheService>(); // Register the cache service
 builder.Services.AddScoped<ICardService, CardService>();
@@ -26,6 +31,27 @@ builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Register application services
+builder.Services.AddScoped<ICardService, CardService>();
+
+// Authentication and storage services
+builder.Services.AddBlazoredLocalStorage();
+builder.Services.AddScoped<IManaStormLocalStorageService, LocalStorageService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
+
+// Add authentication and authorization services
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.AccessDeniedPath = "/login";
+    });
+
+// Other application services
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ShoppingCartService>();
 
 var app = builder.Build();
 
@@ -42,20 +68,22 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
 app.UseAntiforgery();
+
+// Add authentication middleware to the pipeline
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-using (var scope = app.Services.CreateScope())
-{
+// Database test code
+using (var scope = app.Services.CreateScope()){
     var services = scope.ServiceProvider;
     try
     {
@@ -83,6 +111,5 @@ using (var scope = app.Services.CreateScope())
         Console.WriteLine($"Database test failed with error: {ex.Message}");
     }
 }
-
 
 app.Run();
