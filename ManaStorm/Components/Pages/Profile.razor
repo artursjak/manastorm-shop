@@ -4,10 +4,10 @@
 @using System.Security.Claims
 @using ManaStorm.Models
 @using ManaStorm.Data
+@using System.Threading.Tasks
 @inject AuthenticationStateProvider AuthStateProvider
 @inject MyDbContext DbContext
 @inject NavigationManager NavigationManager
-@attribute [Authorize]
 @rendermode InteractiveServer
 
 <PageTitle>My Profile - ManaStorm</PageTitle>
@@ -23,6 +23,12 @@
             @if (isLoading)
             {
                 <div class="loading">Loading profile information...</div>
+            }
+            else if (!isAuthenticated)
+            {
+                <div class="error-message">
+                    You are not logged in. Please log in to view your profile.
+                </div>
             }
             else if (user != null)
             {
@@ -176,29 +182,26 @@
 @code {
     private User user;
     private bool isLoading = true;
+    private bool isAuthenticated = false;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            // Get the current authenticated user
             var authState = await AuthStateProvider.GetAuthenticationStateAsync();
             var userClaims = authState.User;
 
-            if (userClaims.Identity?.IsAuthenticated == true)
+            isAuthenticated = userClaims.Identity?.IsAuthenticated ?? false;
+
+            if (isAuthenticated)
             {
-                // Get the user ID from claims
-                var userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier);
-                
+                var userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier) ?? userClaims.FindFirst("sub");
                 if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
                 {
-                    // Fetch user details from database
                     user = await DbContext.Users.FindAsync(userId);
                 }
                 else
                 {
-                    // Handle case where user is authenticated but we can't get their ID
-                    // This happens with the hardcoded admin user
                     var username = userClaims.FindFirst(ClaimTypes.Name)?.Value;
                     if (username == "admin")
                     {

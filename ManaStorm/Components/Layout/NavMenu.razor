@@ -8,19 +8,11 @@
         <img src="logo.PNG" class="logo" alt="Logo" />
     </a>
     <ul>
-        <AuthorizeView>
-            <Authorized>
                 <li><a href="/profile" class="profile-button">
-                    <span class="profile-icon">👤</span>
                     <span>My Profile</span>
                 </a></li>
                 <li><a href="/cart">Shopping Cart</a></li>
-                <li><a href="#" @onclick="Logout" @onclick:preventDefault>Logout</a></li>
-            </Authorized>
-            <NotAuthorized>
                 <li><a href="/login" class="login-button">Log In</a></li>
-            </NotAuthorized>
-        </AuthorizeView>
         <li><a href="/contact">Contact</a></li>
     </ul>
 </nav>
