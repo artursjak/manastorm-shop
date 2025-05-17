@@ -65,17 +65,15 @@ namespace ManaStorm.Services
             int maxToughness)
         {
             var allCards = await _cardCacheService.GetAllCardsAsync();
+            Console.WriteLine($"All cards loaded from cache: {allCards.Count} cards.");
 
             var filteredCards = allCards
                 .Where(c => string.IsNullOrEmpty(searchText) ||
                             c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-                // .Where(c => string.IsNullOrEmpty(cardType)
-                //             || c.TypeList
-                //                 .Any(t => t.Equals(cardType, StringComparison.OrdinalIgnoreCase)))
-                .Where(c => {
+                .Where(c =>
+                {
                     bool hasType = string.IsNullOrEmpty(cardType) ||
                                    c.TypeList.Any(t => t.Equals(cardType, StringComparison.OrdinalIgnoreCase));
-                    // Console.WriteLine($"Card: {c.Name}, CardType: {cardType}, TypeList: {string.Join(",", c.TypeList)}, Matches: {hasType}"); LOGGING
                     return hasType;
                 })
                 .Where(c => string.IsNullOrEmpty(rarity) || c.RarityCode == rarity)
@@ -86,14 +84,16 @@ namespace ManaStorm.Services
                     (!isRed || c.Color.Contains("Red")) &&
                     (!isGreen || c.Color.Contains("Green")) &&
                     (!isColorless || c.Color.Contains("Colorless")))
-                .Where(c => int.TryParse(c.ManaCost, out var manaCost) && manaCost >= minManaValue &&
-                            manaCost <= maxManaValue)
-                .Where(c => int.TryParse(c.Power, out var power) && power >= minPower && power <= maxPower)
-                .Where(c => int.TryParse(c.Toughness, out var toughness) && toughness >= minToughness &&
-                            toughness <= maxToughness);
-
+                .Where(c => {
+                if (!int.TryParse(c.ManaCost, out int manaCost))
+                    manaCost = 0;
+                bool passesMinFilter = minManaValue <= 0 || manaCost >= minManaValue;
+                bool passesMaxFilter = maxManaValue <= 0 || manaCost <= maxManaValue;
+                return passesMinFilter && passesMaxFilter;
+            });
             // Calculate total pages
             int totalCards = filteredCards.Count();
+            Console.WriteLine($"Total cards: {totalCards} cards.");
             int totalPages = (int)Math.Ceiling((double)totalCards / pageSize);
 
             var paginatedCards = filteredCards
