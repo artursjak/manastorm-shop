@@ -1,20 +1,15 @@
-﻿using System;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using System.Threading.Tasks;
 using ManaStorm.Data;
 using ManaStorm.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
-namespace ManaStorm.Services
-{
+namespace ManaStorm.Services;
+
     public class AuthService : IAuthService
     {
         private readonly IConfiguration _configuration;
@@ -161,4 +156,4 @@ namespace ManaStorm.Services
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
-}
+

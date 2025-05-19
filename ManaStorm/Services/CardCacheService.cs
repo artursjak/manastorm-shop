@@ -1,10 +1,7 @@
 ﻿using ManaStorm.Data;
-using ManaStorm.Models;
 using ManaStorm.ModelsDTO;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace ManaStorm.Services;
 
@@ -64,13 +61,4 @@ public class CardCacheService
         return cachedCards;
     }
     
-    
-
-
-    public async Task RefreshCacheAsync()
-    {
-        _memoryCache.Remove(CacheKey);
-        await GetAllCardsAsync();
-        _logger.LogInformation("Card cache refreshed.");
-    }
 }
