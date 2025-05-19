@@ -1,5 +1,5 @@
 ﻿namespace ManaStorm.Services;
-public interface IManaStormLocalStorageService
+public interface ILocalStorageService
 {
     Task<string> GetItemAsStringAsync(string key);
     Task SetItemAsStringAsync(string key, string value);

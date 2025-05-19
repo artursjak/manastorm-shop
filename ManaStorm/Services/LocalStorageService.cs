@@ -1,11 +1,11 @@
 using Blazored.LocalStorage;
 namespace ManaStorm.Services;
 
-public class LocalStorageService : IManaStormLocalStorageService
+public class LocalStorageService : ILocalStorageService
 {
-    private readonly ILocalStorageService _blazoredLocalStorage;
+    private readonly Blazored.LocalStorage.ILocalStorageService _blazoredLocalStorage;
         
-    public LocalStorageService(ILocalStorageService blazoredLocalStorage)
+    public LocalStorageService(Blazored.LocalStorage.ILocalStorageService blazoredLocalStorage)
     {
         _blazoredLocalStorage = blazoredLocalStorage;
     }

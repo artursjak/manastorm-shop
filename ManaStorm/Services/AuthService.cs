@@ -13,13 +13,13 @@ namespace ManaStorm.Services;
     public class AuthService : IAuthService
     {
         private readonly IConfiguration _configuration;
-        private readonly IManaStormLocalStorageService _localStorage;
+        private readonly ILocalStorageService _localStorage;
         private readonly MyDbContext _dbContext;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public AuthService(
             IConfiguration configuration, 
-            IManaStormLocalStorageService localStorage, 
+            ILocalStorageService localStorage, 
             MyDbContext dbContext,
             IHttpContextAccessor httpContextAccessor)
         {
