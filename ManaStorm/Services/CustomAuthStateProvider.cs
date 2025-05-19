@@ -6,12 +6,12 @@ namespace ManaStorm.Services
 {
     public class CustomAuthStateProvider : AuthenticationStateProvider
     {
-        private readonly IManaStormLocalStorageService _localStorage;
+        private readonly ILocalStorageService _localStorage;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
         private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
-        public CustomAuthStateProvider(IManaStormLocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
+        public CustomAuthStateProvider(ILocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
         {
             _localStorage = localStorage;
             _httpContextAccessor = httpContextAccessor;
