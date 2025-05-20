@@ -1,185 +1,116 @@
-﻿using System;
+﻿using System.Text.Json;
+using ManaStorm.ModelsDTO;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading.Tasks;
-using ManaStorm.Data;
-using ManaStorm.Models;
-using ManaStorm.ModelsDTO;
-using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.EntityFrameworkCore;
 
 namespace ManaStorm.Services
 {
-   public class ShoppingCartService
+    public class ShoppingCartService
     {
-        private readonly MyDbContext _context;
-        private readonly AuthenticationStateProvider _authStateProvider;
-        
-        // Event that components can subscribe to for cart updates
-        public event Action OnCartChanged;
+        private const string CART_STORAGE_KEY = "manastorm-cart";
+        private readonly IManaStormLocalStorageService _localStorageService;
+        private List<CartItemDTO> _cartItems = new();
 
-        public ShoppingCartService(MyDbContext context, AuthenticationStateProvider authStateProvider)
+        public event Action? OnCartUpdated;
+
+        public ShoppingCartService(IManaStormLocalStorageService localStorageService)
         {
-            _context = context;
-            _authStateProvider = authStateProvider;
+            _localStorageService = localStorageService;
         }
 
-        public async Task<List<CartItemDTO>> GetCartItemsAsync()
+        public async Task InitializeAsync()
         {
-            var userId = await GetCurrentUserIdAsync();
-            if (userId <= 0)
-            {
-                return new List<CartItemDTO>();
-            }
-
-            var cartItems = await _context.CartItems
-                .Include(c => c.Card)
-                .Where(c => c.UserId == userId)
-                .ToListAsync();
-                
-            return cartItems.Select(item => new CartItemDTO
-            {
-                Id = item.Id,
-                CardId = item.CardId,
-                CardName = item.Card.Name,
-                OriginalImageUrl = item.Card.OriginalImageUrl,
-                Quantity = item.Quantity
-            }).ToList();
+            await LoadCartFromLocalStorageAsync();
         }
 
-        public async Task AddToCartAsync(long cardId, int quantity = 1)
+        public IReadOnlyList<CartItemDTO> GetCartItems()
         {
-            var userId = await GetCurrentUserIdAsync();
-            if (userId <= 0)
-            {
-                return;
-            }
+            return _cartItems.AsReadOnly();
+        }
 
-            // Find if the card already exists in the cart
-            var existingItem = await _context.CartItems
-                .FirstOrDefaultAsync(ci => ci.UserId == userId && ci.CardId == cardId);
+        public int GetTotalQuantity()
+        {
+            return _cartItems.Sum(item => item.Quantity);
+        }
 
+        public async Task AddToCartAsync(CartItemDTO newItem)
+        {
+            var existingItem = _cartItems.FirstOrDefault(item => item.CardId == newItem.CardId);
             if (existingItem != null)
             {
-                // If item exists, update quantity
-                existingItem.Quantity += quantity;
+                existingItem.Quantity += newItem.Quantity;
             }
             else
             {
-                // If item doesn't exist, create new cart item
-                var card = await _context.Cards.FindAsync(cardId);
-                if (card != null)
-                {
-                    var cartItem = new CartItem
-                    {
-                        UserId = (int)userId,
-                        CardId = cardId,
-                        Quantity = quantity,
-                        CreatedAt = DateTime.Now
-                    };
-                    
-                    await _context.CartItems.AddAsync(cartItem);
-                }
+                _cartItems.Add(newItem);
             }
 
-            await _context.SaveChangesAsync();
-            OnCartChanged?.Invoke();
+            await SaveCartToLocalStorageAsync();
+            NotifyCartUpdated();
         }
 
         public async Task UpdateQuantityAsync(long cardId, int newQuantity)
         {
-            var userId = await GetCurrentUserIdAsync();
-            if (userId <= 0)
-            {
-                return;
-            }
-
-            var cartItem = await _context.CartItems
-                .FirstOrDefaultAsync(ci => ci.UserId == userId && ci.CardId == cardId);
-
-            if (cartItem != null)
+            var item = _cartItems.FirstOrDefault(i => i.CardId == cardId);
+            if (item != null)
             {
                 if (newQuantity <= 0)
                 {
-                    // If new quantity is 0 or negative, remove the item
-                    _context.CartItems.Remove(cartItem);
+                    _cartItems.Remove(item);
                 }
                 else
                 {
-                    // Otherwise update the quantity
-                    cartItem.Quantity = newQuantity;
+                    item.Quantity = newQuantity;
                 }
 
-                await _context.SaveChangesAsync();
-                OnCartChanged?.Invoke();
+                await SaveCartToLocalStorageAsync();
+                NotifyCartUpdated();
             }
         }
 
         public async Task RemoveFromCartAsync(long cardId)
         {
-            var userId = await GetCurrentUserIdAsync();
-            if (userId <= 0)
-            {
-                return;
-            }
-
-            var cartItem = await _context.CartItems
-                .FirstOrDefaultAsync(ci => ci.UserId == userId && ci.CardId == cardId);
-
-            if (cartItem != null)
-            {
-                _context.CartItems.Remove(cartItem);
-                await _context.SaveChangesAsync();
-                OnCartChanged?.Invoke();
-            }
+            _cartItems.RemoveAll(item => item.CardId == cardId);
+            await SaveCartToLocalStorageAsync();
+            NotifyCartUpdated();
         }
 
-        public async Task ClearCartAsync()
+        private async Task LoadCartFromLocalStorageAsync()
         {
-            var userId = await GetCurrentUserIdAsync();
-            if (userId <= 0)
+            try
             {
-                return;
-            }
-
-            var cartItems = await _context.CartItems
-                .Where(ci => ci.UserId == userId)
-                .ToListAsync();
-
-            _context.CartItems.RemoveRange(cartItems);
-            await _context.SaveChangesAsync();
-            OnCartChanged?.Invoke();
-        }
-        
-        public async Task<int> GetCartItemCountAsync()
-        {
-            var userId = await GetCurrentUserIdAsync();
-            if (userId <= 0)
-            {
-                return 0;
-            }
-
-            return await _context.CartItems
-                .Where(ci => ci.UserId == userId)
-                .SumAsync(ci => ci.Quantity);
-        }
-
-        private async Task<long> GetCurrentUserIdAsync()
-        {
-            var authState = await _authStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-
-            if (user.Identity.IsAuthenticated)
-            {
-                var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
-                if (userIdClaim != null && long.TryParse(userIdClaim.Value, out long userId))
+                var cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
+                if (!string.IsNullOrEmpty(cartJson))
                 {
-                    return userId;
+                    _cartItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    }) ?? new List<CartItemDTO>();
                 }
             }
+            catch
+            {
+                _cartItems = new List<CartItemDTO>();
+            }
+        }
 
-            return -1; // Invalid user ID
+        private async Task SaveCartToLocalStorageAsync()
+        {
+            try
+            {
+                var cartJson = JsonSerializer.Serialize(_cartItems);
+                await _localStorageService.SetItemAsStringAsync(CART_STORAGE_KEY, cartJson);
+            }
+            catch
+            {
+                // Log or handle errors as needed
+            }
+        }
+
+        private void NotifyCartUpdated()
+        {
+            OnCartUpdated?.Invoke();
         }
     }
 }
