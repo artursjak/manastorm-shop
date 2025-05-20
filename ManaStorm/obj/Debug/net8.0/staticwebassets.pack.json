@@ -21,6 +21,10 @@
       "PackagePath": "staticwebassets\\card-details.css"
     },
     {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\error.css",
+      "PackagePath": "staticwebassets\\error.css"
+    },
+    {
       "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\favicon.png",
       "PackagePath": "staticwebassets\\favicon.png"
     },

@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "hVPGh+80XqXIISm3xQ5oKQXipu7VGz6ZE7eTWRqmY5c=",
+  "Hash": "k6yBE7qsrIsT47dqm+jnImvNpxK0ItgaGvGRJ5aCmw8=",
   "Source": "ManaStorm",
   "BasePath": "_content/ManaStorm",
   "Mode": "Default",
@@ -129,6 +129,25 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\card-details.css"
+    },
+    {
+      "Identity": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\error.css",
+      "SourceId": "ManaStorm",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\",
+      "BasePath": "_content/ManaStorm",
+      "RelativePath": "error.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\error.css"
     },
     {
       "Identity": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\favicon.png",
