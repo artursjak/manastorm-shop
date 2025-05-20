@@ -25,10 +25,8 @@ namespace ManaStorm.Services
         {
             try
             {
-                // First check if we have a user identity from cookie auth
                 if (_httpContextAccessor.HttpContext != null)
                 {
-                    // Check if the user is authenticated via cookies
                     var user = _httpContextAccessor.HttpContext.User;
                     if (user.Identity != null && user.Identity.IsAuthenticated)
                     {
@@ -36,7 +34,6 @@ namespace ManaStorm.Services
                     }
                 }
 
-                // Fall back to checking local storage token
                 var token = await _localStorage.GetItemAsStringAsync("authToken");
                 var identity = new ClaimsIdentity();
 
@@ -44,26 +41,22 @@ namespace ManaStorm.Services
                 {
                     try
                     {
-                        // Validate token expiration
                         var expiration = await _localStorage.GetItemAsStringAsync("authTokenExpiration");
                         if (!string.IsNullOrEmpty(expiration) &&
                             DateTime.TryParse(expiration, out DateTime expirationDate) &&
                             expirationDate > DateTime.Now)
                         {
-                            // Add claims from token
                             var tokenData = _tokenHandler.ReadJwtToken(token);
                             identity = new ClaimsIdentity(tokenData.Claims, "jwt");
                         }
                         else
                         {
-                            // Token expired, clear it
                             await _localStorage.RemoveItemAsync("authToken");
                             await _localStorage.RemoveItemAsync("authTokenExpiration");
                         }
                     }
                     catch
                     {
-                        // Invalid token
                         await _localStorage.RemoveItemAsync("authToken");
                         await _localStorage.RemoveItemAsync("authTokenExpiration");
                     }
@@ -74,7 +67,6 @@ namespace ManaStorm.Services
             }
             catch (InvalidOperationException)
             {
-                // Return anonymous state when JS interop is not available (static rendering)
                 return _anonymousState;
             }
         }

@@ -46,7 +46,6 @@ public class CardCacheService
                             .Select(ct => ct.Type.Name.Trim())
                             .OrderBy(name => name)
                             .ToList(),
-                        //Type = string.Join(", ", c.CardTypes.Select(ct => ct.Type.Name.Trim())),
                         OriginalImageUrl = c.OriginalImageUrl,
                         Color = string.Join("", c.CardColors.Select(cc => cc.Color.Name)),
                         RarityCode = c.RarityCode,
@@ -63,9 +62,6 @@ public class CardCacheService
         }
         return cachedCards;
     }
-    
-    
-
 
     public async Task RefreshCacheAsync()
     {

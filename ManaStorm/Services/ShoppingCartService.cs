@@ -15,7 +15,6 @@ namespace ManaStorm.Services
         private readonly MyDbContext _context;
         private readonly AuthenticationStateProvider _authStateProvider;
         
-        // Event that components can subscribe to for cart updates
         public event Action OnCartChanged;
 
         public ShoppingCartService(MyDbContext context, AuthenticationStateProvider authStateProvider)
@@ -46,18 +45,15 @@ namespace ManaStorm.Services
                 return;
             }
 
-            // Find if the card already exists in the cart
             var existingItem = await _context.CartItems
                 .FirstOrDefaultAsync(ci => ci.UserId == userId && ci.CardId == cardId);
 
             if (existingItem != null)
             {
-                // If item exists, update quantity
                 existingItem.Quantity += quantity;
             }
             else
             {
-                // If item doesn't exist, create new cart item
                 var card = await _context.Cards.FindAsync((long)cardId);
                 if (card != null)
                 {
@@ -92,12 +88,10 @@ namespace ManaStorm.Services
             {
                 if (newQuantity <= 0)
                 {
-                    // If new quantity is 0 or negative, remove the item
                     _context.CartItems.Remove(cartItem);
                 }
                 else
                 {
-                    // Otherwise update the quantity
                     cartItem.Quantity = newQuantity;
                 }
 
@@ -156,7 +150,7 @@ namespace ManaStorm.Services
                 }
             }
 
-            return -1; // Invalid user ID
+            return -1;
         }
     }
 }

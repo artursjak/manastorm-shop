@@ -11,37 +11,31 @@ using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Read the connection string
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// 2. Register the DbContext
 builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseNpgsql(connectionString)
 );
 
 
-builder.Services.AddMemoryCache(); // Enables in-memory caching
-builder.Services.AddSingleton<CardCacheService>(); // Register the cache service
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<CardCacheService>();
 builder.Services.AddScoped<ICardService, CardService>();
 
 
 builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
 builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Register application services
 builder.Services.AddScoped<ICardService, CardService>();
 
-// Authentication and storage services
 builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddScoped<IManaStormLocalStorageService, LocalStorageService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 
-// Add authentication and authorization services
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -49,22 +43,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/login";
     });
 
-// Other application services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShoppingCartService>();
 
 var app = builder.Build();
 
 
-// Preload cache at app startup
 using (var scope = app.Services.CreateScope())
 {
     var cardCacheService = scope.ServiceProvider.GetRequiredService<CardCacheService>();
-    await cardCacheService.GetAllCardsAsync(); // Load data into memory
+    await cardCacheService.GetAllCardsAsync();
 }
 
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -75,14 +66,12 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
 
-// Add authentication middleware to the pipeline
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Database test code
 using (var scope = app.Services.CreateScope()){
     var services = scope.ServiceProvider;
     try
