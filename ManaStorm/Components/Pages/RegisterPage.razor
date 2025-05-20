@@ -227,17 +227,13 @@
 
             if (result.Success)
             {
-                // Save token to localStorage
                 await LocalStorage.SetItemAsStringAsync("authToken", result.Token);
 
-                // Set token expiration (standard 1 hour)
                 await LocalStorage.SetItemAsStringAsync("authTokenExpiration",
                     DateTime.Now.AddHours(1).ToString("o"));
 
-                // Update authentication state
                 await ((CustomAuthStateProvider)AuthStateProvider).NotifyUserAuthentication(result.Token);
 
-                // Redirect to home page
                 NavigationManager.NavigateTo("/");
             }
             else

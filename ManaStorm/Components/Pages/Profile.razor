@@ -243,11 +243,9 @@
         catch (Exception ex)
         {
             Console.WriteLine($"Error during logout: {ex.Message}");
-            // Continue with navigation even if logout has an error
         }
         finally
         {
-            // Always navigate to login page, even if logout fails
             NavigationManager.NavigateTo("/login", forceLoad: true);
         }
     }
