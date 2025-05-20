@@ -95,6 +95,6 @@
     private async Task Logout()
     {
         await AuthService.Logout();
-        NavigationManager.NavigateTo("/");
+        NavigationManager.NavigateTo("/login");
     }
 }

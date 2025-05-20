@@ -1,25 +1,14 @@
 ﻿@inherits LayoutComponentBase
-@using Microsoft.AspNetCore.Components.Authorization
+@using ManaStorm.Components.Layout
 
 <div class="page">
-    <AuthorizeView>
-        <Authorized>
             <NavMenu />
             <div class="main-content">
                 <main>
                     @Body
                 </main>
             </div>
-        </Authorized>
-        <NotAuthorized>
-            <NavMenu />
-            <div class="main-content">
-                <main>
-                    @Body
-                </main>
-            </div>
-        </NotAuthorized>
-    </AuthorizeView>
+            <Footer />
 </div>
 
 <style>
