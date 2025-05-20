@@ -5,6 +5,7 @@
 @using ManaStorm.Models
 @using ManaStorm.Data
 @using System.Threading.Tasks
+@using ManaStorm.ModelsDTO
 @using ManaStorm.Services
 @inject AuthenticationStateProvider AuthStateProvider
 @inject MyDbContext DbContext
@@ -183,7 +184,7 @@
 </style>
 
 @code {
-    private User user;
+    private UserDTO user;
     private bool isLoading = true;
     private bool isAuthenticated = false;
 
@@ -201,14 +202,24 @@
                 var userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier) ?? userClaims.FindFirst("sub");
                 if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
                 {
-                    user = await DbContext.Users.FindAsync(userId);
+                    User? userEntity = await DbContext.Users.FindAsync(userId);
+                    if (userEntity != null)
+                    {
+                        user = new UserDTO
+                        {
+                            Id = userEntity.Id,
+                            Username = userEntity.Username,
+                            Email = userEntity.Email,
+                            CreatedAt = userEntity.CreatedAt
+                        };
+                    }
                 }
                 else
                 {
                     var username = userClaims.FindFirst(ClaimTypes.Name)?.Value;
                     if (username == "admin")
                     {
-                        user = new User
+                        user = new UserDTO
                         {
                             Id = 0,
                             Username = "admin",
