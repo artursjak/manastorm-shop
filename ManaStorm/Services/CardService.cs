@@ -91,7 +91,7 @@ namespace ManaStorm.Services
                 bool passesMaxFilter = maxManaValue <= 0 || manaCost <= maxManaValue;
                 return passesMinFilter && passesMaxFilter;
             });
-            // Calculate total pages
+            
             int totalCards = filteredCards.Count();
             Console.WriteLine($"Total cards: {totalCards} cards.");
             int totalPages = (int)Math.Ceiling((double)totalCards / pageSize);
@@ -119,8 +119,6 @@ namespace ManaStorm.Services
                 TotalPages = totalPages
             };
         }
-    
-
 
         public async Task<Card> GetCardByIdAsync(long cardId)
         {
@@ -136,8 +134,7 @@ namespace ManaStorm.Services
             {
                 throw new KeyNotFoundException($"Card with ID {cardId} not found.");
             }
-
-
+            
             var cardDetails = new Card
             {
                 Id = card.Id,
@@ -170,6 +167,5 @@ namespace ManaStorm.Services
                 .Select(t => t.Name.Trim()) // Add Trim() here
                 .Distinct()
                 .ToListAsync();
-
 }
 }

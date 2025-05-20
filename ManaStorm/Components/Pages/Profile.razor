@@ -236,7 +236,17 @@
 
     private async Task Logout()
     {
-        await AuthService.Logout();
-        NavigationManager.NavigateTo("/", true);
+        try
+        {
+            await AuthService.Logout();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error during logout: {ex.Message}");
+        }
+        finally
+        {
+            NavigationManager.NavigateTo("/login", forceLoad: true);
+        }
     }
 }

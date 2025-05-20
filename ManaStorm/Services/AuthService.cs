@@ -36,19 +36,14 @@ namespace ManaStorm.Services
 
         public async Task<AuthResult> Login(string username, string password)
         {
-            // Check database for user with matching username
             var user = await _dbContext.Users
                 .FirstOrDefaultAsync(u => u.Username == username);
 
             if (user != null)
             {
-                // Add password verification - only generate token if password matches
                 if (user.Password == password)
                 {
                     var token = GenerateJwtToken(user);
-                    
-                    // Don't create cookie here - we'll do it in a controller endpoint
-                    // instead of directly inside the component
                     
                     return new AuthResult
                     {
@@ -67,7 +62,6 @@ namespace ManaStorm.Services
                 }
             }
 
-            // Fallback to hardcoded admin account for development
             if (username == "admin" && password == "password")
             {
                 var adminUser = new User { Id = 0, Username = "admin", Email = "admin@example.com" };
@@ -90,7 +84,6 @@ namespace ManaStorm.Services
 
         public async Task<AuthResult> Register(string username, string email, string password)
         {
-            // Check if user already exists
             var existingUser = await _dbContext.Users.AnyAsync(u => 
                 u.Username == username || u.Email == email);
 
@@ -103,7 +96,6 @@ namespace ManaStorm.Services
                 };
             }
 
-            // Create new user
             var newUser = new User
             {
                 Username = username,
@@ -130,7 +122,6 @@ namespace ManaStorm.Services
             await _localStorage.RemoveItemAsync("authToken");
             await _localStorage.RemoveItemAsync("authTokenExpiration");
             
-            // Sign out of cookie authentication
             if (_httpContextAccessor.HttpContext != null)
             {
                 await _httpContextAccessor.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

@@ -133,3 +133,10 @@ C:\Users\vladr\RiderProjects\server\ManaStorm\obj\Debug\net8.0\refint\ManaStorm.
 C:\Users\vladr\RiderProjects\server\ManaStorm\obj\Debug\net8.0\ManaStorm.pdb
 C:\Users\vladr\RiderProjects\server\ManaStorm\obj\Debug\net8.0\ManaStorm.genruntimeconfig.cache
 C:\Users\vladr\RiderProjects\server\ManaStorm\obj\Debug\net8.0\ref\ManaStorm.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\Blazored.LocalStorage.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\Microsoft.Bcl.Memory.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\vladr\RiderProjects\server\ManaStorm\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll

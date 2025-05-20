@@ -17,8 +17,24 @@
       "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css.map"
     },
     {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\card-details.css",
+      "PackagePath": "staticwebassets\\card-details.css"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\error.css",
+      "PackagePath": "staticwebassets\\error.css"
+    },
+    {
       "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\favicon.png",
       "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\home.css",
+      "PackagePath": "staticwebassets\\home.css"
+    },
+    {
+      "Id": "C:\\Users\\vladr\\RiderProjects\\server\\ManaStorm\\wwwroot\\logo.PNG",
+      "PackagePath": "staticwebassets\\logo.PNG"
     },
     {
       "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.ManaStorm.Microsoft.AspNetCore.StaticWebAssets.props",
