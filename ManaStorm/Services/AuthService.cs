@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using ManaStorm.Data;
 using ManaStorm.Models;
+using ManaStorm.ModelsDTO;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -38,7 +39,14 @@ namespace ManaStorm.Services;
             {
                 if (user.Password == password)
                 {
-                    var token = GenerateJwtToken(user);
+                    UserDTO userDto = new UserDTO
+                    {
+                        Id = user.Id,
+                        Username = user.Username,
+                        Email = user.Email,
+                        CreatedAt = user.CreatedAt
+                    };
+                    string token = GenerateJwtToken(userDto);
                     
                     return new AuthResult
                     {
@@ -59,7 +67,7 @@ namespace ManaStorm.Services;
 
             if (username == "admin" && password == "password")
             {
-                var adminUser = new User { Id = 0, Username = "admin", Email = "admin@example.com" };
+                var adminUser = new UserDTO { Id = 0, Username = "admin", Email = "admin@example.com" };
                 var token = GenerateJwtToken(adminUser);
                 
                 return new AuthResult
@@ -91,18 +99,30 @@ namespace ManaStorm.Services;
                 };
             }
 
+            // Create new user
+            // Create new user entity
             var newUser = new User
             {
                 Username = username,
                 Email = email,
-                Password = password,
+                Password = password, // Note: You should hash this password
                 CreatedAt = DateTime.Now
             };
 
+// Add to database and save
             _dbContext.Users.Add(newUser);
             await _dbContext.SaveChangesAsync();
 
-            var token = GenerateJwtToken(newUser);
+// Create DTO from saved entity
+            UserDTO userDto = new UserDTO
+            {
+                Id = newUser.Id,
+                Username = newUser.Username,
+                Email = newUser.Email,
+                CreatedAt = newUser.CreatedAt
+            };
+
+            string token = GenerateJwtToken(userDto);
             
             return new AuthResult
             {
@@ -123,7 +143,7 @@ namespace ManaStorm.Services;
             }
         }
 
-        private string GenerateJwtToken(User user)
+        private string GenerateJwtToken(UserDTO user)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? "defaultSecretKey12345678901234567890"));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
