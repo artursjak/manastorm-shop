@@ -1,16 +1,20 @@
 ﻿@page "/cart"
 @using ManaStorm.Services
 @using ManaStorm.Models
+@using ManaStorm.ModelsDTO
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
-@inject ShoppingCartService CartService
+@inject ShoppingCartService ShoppingCartService
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthStateProvider
 @attribute [Authorize]
 @rendermode InteractiveServer
 
-<PageTitle>Shopping Cart - ManaStorm</PageTitle>
-
+<CascadingAuthenticationState>
+<AuthorizeView>
+    <Authorized>
+    <PageTitle>Shopping Cart - ManaStorm</PageTitle>
+    
 <div class="cart-container">
     <div class="cart-card">
         <div class="cart-header">
@@ -26,20 +30,18 @@
                     {
                         <div class="cart-item">
                             <div class="item-image">
-                                <img src="@item.Card.OriginalImageUrl" alt="@item.Card.Name" />
+                                <img src="@item.OriginalImageUrl" alt="@item.CardName" />
                             </div>
                             <div class="item-info">
-                                <h3>@item.Card.Name</h3>
-                                <p class="item-description">@item.Card.Text</p>
-                                <p>Type: @item.Card.Type | Rarity: @item.Card.RarityCode</p>
+                                <h3>@item.CardName</h3>
                             </div>
                             <div class="item-controls">
                                 <div class="quantity-control">
-                                    <button @onclick="() => UpdateQuantityAsync(item.Card.Id, -1)" class="quantity-btn">-</button>
+                                    <button @onclick="() => UpdateQuantity(item.CardId, item.Quantity - 1)" class="quantity-btn">-</button>
                                     <span class="quantity">@item.Quantity</span>
-                                    <button @onclick="() => UpdateQuantityAsync(item.Card.Id, 1)" class="quantity-btn">+</button>
+                                    <button @onclick="() => UpdateQuantity(item.CardId, item.Quantity + 1)" class="quantity-btn">+</button>
                                 </div>
-                                <button @onclick="() => RemoveItemAsync(item.Card.Id)" class="remove-btn">×</button>
+                                <button @onclick="() => RemoveFromCart(item.CardId)" class="remove-btn">×</button>
                             </div>
                         </div>
                     }
@@ -53,21 +55,32 @@
                 </div>
 
                 <div class="cart-actions">
-                    <button @onclick="Checkout" class="btn-checkout">Proceed to Checkout</button>
-                    <a href="/" class="continue-shopping">Continue Shopping</a>
+                    <button @onclick="CheckoutAsync" class="btn-checkout">Proceed to Checkout</button>
+                    <a @onclick="NavigateToHome" @onclick:preventDefault href="/" class="continue-shopping">Continue Shopping</a>
                 </div>
             }
             else
             {
                 <div class="empty-cart">
-                    <p>Your cart is empty</p>
-                    <a href="/" class="btn-continue">Start Shopping</a>
+                    <div class="empty-icon">🛒</div>
+                    <h3>Your cart is empty</h3>
+                    <p>Look like you haven't added any cards to your cart yet.</p>
+                    <a @onclick="NavigateToHome" @onclick:preventDefault href="/" class="btn-continue">Start Shopping</a>
                 </div>
             }
         </div>
     </div>
 </div>
-
+    </Authorized>
+    <NotAuthorized>
+        <div class="auth-redirect">
+            <h2>Authentication Required</h2>
+            <p>Please log in to view your shopping cart</p>
+            <button @onclick="RedirectToLogin" class="btn-login">Log In</button>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+</CascadingAuthenticationState>
 <style>
     .cart-container {
         display: flex;
@@ -132,16 +145,6 @@
     .item-info h3 {
         margin: 0 0 0.5rem 0;
         font-size: 1.1rem;
-    }
-
-    .item-description {
-        font-size: 0.875rem;
-        color: #666;
-        margin-bottom: 0.5rem;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
     }
 
     .item-controls {
@@ -239,6 +242,26 @@
     .empty-cart {
         text-align: center;
         padding: 2rem 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+
+    .empty-cart h3 {
+        margin: 0.5rem 0;
+        font-size: 1.5rem;
+        color: #333;
+    }
+
+    .empty-cart p {
+        margin-bottom: 1.5rem;
+        color: #666;
     }
 
     .btn-continue {
@@ -252,49 +275,83 @@
     }
 </style>
 
+
 @code {
-    private List<CartItem> cartItems = new List<CartItem>();
-    private bool isLoading = true;
+    private List<CartItemDTO> cartItems = new List<CartItemDTO>();
+    private bool isAuthenticated = false;
 
     protected override async Task OnInitializedAsync()
     {
-        CartService.OnCartChanged += StateHasChanged;
-        await LoadCartItems();
-    }
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
 
-    private async Task LoadCartItems()
-    {
-        isLoading = true;
-        cartItems = await CartService.GetCartItemsAsync();
-        isLoading = false;
-    }
-
-    private async Task UpdateQuantityAsync(long cardId, int change)
-    {
-        var item = cartItems.FirstOrDefault(i => i.CardId == cardId);
-        if (item != null)
+        if (user.Identity?.IsAuthenticated == true)
         {
-            int newQuantity = item.Quantity + change;
-            await CartService.UpdateQuantityAsync((int)cardId, newQuantity);
-            await LoadCartItems();
+            Console.WriteLine($"User is authenticated: {user.Identity.Name}");
+            try
+            {
+                cartItems = await ShoppingCartService.GetCartItemsAsync();
+                Console.WriteLine($"Cart items loaded: {cartItems.Count}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading cart items: {ex.Message}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("User is not authenticated");
         }
     }
 
-    private async Task RemoveItemAsync(long cardId)
+    private void RedirectToLogin()
     {
-        await CartService.RemoveFromCartAsync((int)cardId);
-        await LoadCartItems();
+        var returnUrl = Uri.EscapeDataString(NavigationManager.Uri);
+        Console.WriteLine($"Redirecting to login. Return URL: {returnUrl}");
+        NavigationManager.NavigateTo($"/login?returnUrl={returnUrl}", forceLoad: true);
     }
 
-    private void Checkout()
+    // Log when an authorized user sees the cart
+    protected override void OnAfterRender(bool firstRender)
     {
-        // TODO: Implement checkout process
-        Console.WriteLine("Proceeding to checkout");
+        if (firstRender)
+        {
+            if (isAuthenticated)
+            {
+                Console.WriteLine("User is authorized to view the cart.");
+            }
+            else
+            {
+                Console.WriteLine("User is not authorized to view the cart.");
+            }
+        }
     }
 
-    public void Dispose()
+    private async Task UpdateQuantity(long cardId, int newQuantity)
     {
-        // Unregister event when component is disposed
-        CartService.OnCartChanged -= StateHasChanged;
+        Console.WriteLine($"Updating quantity for cardId: {cardId}, newQuantity: {newQuantity}");
+        await ShoppingCartService.UpdateQuantityAsync(cardId, newQuantity);
+        cartItems = await ShoppingCartService.GetCartItemsAsync();
+        Console.WriteLine($"Updated cart items count: {cartItems.Count}");
+    }
+
+    private async Task RemoveFromCart(long cardId)
+    {
+        Console.WriteLine($"Removing cardId: {cardId} from cart.");
+        await ShoppingCartService.RemoveFromCartAsync(cardId);
+        cartItems = await ShoppingCartService.GetCartItemsAsync();
+        Console.WriteLine($"Updated cart items count: {cartItems.Count}");
+    }
+
+    private async Task CheckoutAsync()
+    {
+        // Add your checkout logic here
+        NavigationManager.NavigateTo("/checkout");
+    }
+
+    private void NavigateToHome()
+    {
+        Console.WriteLine("Navigating to home page.");
+        NavigationManager.NavigateTo("/");
     }
 }
