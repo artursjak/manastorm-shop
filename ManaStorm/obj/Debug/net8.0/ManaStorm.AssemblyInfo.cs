@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ManaStorm")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+574c0e44c599426e733ca3395840f2a6a1616dae")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3e421629e8ed9346df43164b3ef0b2ef50397b85")]
 [assembly: System.Reflection.AssemblyProductAttribute("ManaStorm")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ManaStorm")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
