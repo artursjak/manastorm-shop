@@ -5,12 +5,13 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using ManaStorm.Data;
 using ManaStorm.Models;
+using ManaStorm.ModelsDTO;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace ManaStorm.Services
 {
-    public class ShoppingCartService
+   public class ShoppingCartService
     {
         private readonly MyDbContext _context;
         private readonly AuthenticationStateProvider _authStateProvider;
@@ -24,21 +25,30 @@ namespace ManaStorm.Services
             _authStateProvider = authStateProvider;
         }
 
-        public async Task<List<CartItem>> GetCartItemsAsync()
+        public async Task<List<CartItemDTO>> GetCartItemsAsync()
         {
             var userId = await GetCurrentUserIdAsync();
             if (userId <= 0)
             {
-                return new List<CartItem>();
+                return new List<CartItemDTO>();
             }
 
-            return await _context.CartItems
+            var cartItems = await _context.CartItems
                 .Include(c => c.Card)
                 .Where(c => c.UserId == userId)
                 .ToListAsync();
+                
+            return cartItems.Select(item => new CartItemDTO
+            {
+                Id = item.Id,
+                CardId = item.CardId,
+                CardName = item.Card.Name,
+                OriginalImageUrl = item.Card.OriginalImageUrl,
+                Quantity = item.Quantity
+            }).ToList();
         }
 
-        public async Task AddToCartAsync(int cardId, int quantity = 1)
+        public async Task AddToCartAsync(long cardId, int quantity = 1)
         {
             var userId = await GetCurrentUserIdAsync();
             if (userId <= 0)
@@ -58,12 +68,12 @@ namespace ManaStorm.Services
             else
             {
                 // If item doesn't exist, create new cart item
-                var card = await _context.Cards.FindAsync((long)cardId);
+                var card = await _context.Cards.FindAsync(cardId);
                 if (card != null)
                 {
                     var cartItem = new CartItem
                     {
-                        UserId = userId,
+                        UserId = (int)userId,
                         CardId = cardId,
                         Quantity = quantity,
                         CreatedAt = DateTime.Now
@@ -77,7 +87,7 @@ namespace ManaStorm.Services
             OnCartChanged?.Invoke();
         }
 
-        public async Task UpdateQuantityAsync(int cardId, int newQuantity)
+        public async Task UpdateQuantityAsync(long cardId, int newQuantity)
         {
             var userId = await GetCurrentUserIdAsync();
             if (userId <= 0)
@@ -106,7 +116,7 @@ namespace ManaStorm.Services
             }
         }
 
-        public async Task RemoveFromCartAsync(int cardId)
+        public async Task RemoveFromCartAsync(long cardId)
         {
             var userId = await GetCurrentUserIdAsync();
             if (userId <= 0)
@@ -141,8 +151,21 @@ namespace ManaStorm.Services
             await _context.SaveChangesAsync();
             OnCartChanged?.Invoke();
         }
+        
+        public async Task<int> GetCartItemCountAsync()
+        {
+            var userId = await GetCurrentUserIdAsync();
+            if (userId <= 0)
+            {
+                return 0;
+            }
 
-        private async Task<int> GetCurrentUserIdAsync()
+            return await _context.CartItems
+                .Where(ci => ci.UserId == userId)
+                .SumAsync(ci => ci.Quantity);
+        }
+
+        private async Task<long> GetCurrentUserIdAsync()
         {
             var authState = await _authStateProvider.GetAuthenticationStateAsync();
             var user = authState.User;
@@ -150,7 +173,7 @@ namespace ManaStorm.Services
             if (user.Identity.IsAuthenticated)
             {
                 var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
-                if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+                if (userIdClaim != null && long.TryParse(userIdClaim.Value, out long userId))
                 {
                     return userId;
                 }
