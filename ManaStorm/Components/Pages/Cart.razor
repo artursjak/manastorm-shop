@@ -3,18 +3,12 @@
 @using ManaStorm.Models
 @using ManaStorm.ModelsDTO
 @using Microsoft.AspNetCore.Components.Authorization
-@using Microsoft.AspNetCore.Authorization
-@inject ShoppingCartService ShoppingCartService
 @inject NavigationManager NavigationManager
-@inject AuthenticationStateProvider AuthStateProvider
-@attribute [Authorize]
+@inject IManaStormLocalStorageService LocalStorageService
 @rendermode InteractiveServer
 
-<CascadingAuthenticationState>
-<AuthorizeView>
-    <Authorized>
-    <PageTitle>Shopping Cart - ManaStorm</PageTitle>
-    
+<PageTitle>Shopping Cart - ManaStorm</PageTitle>
+
 <div class="cart-container">
     <div class="cart-card">
         <div class="cart-header">
@@ -71,275 +65,78 @@
         </div>
     </div>
 </div>
-    </Authorized>
-    <NotAuthorized>
-        <div class="auth-redirect">
-            <h2>Authentication Required</h2>
-            <p>Please log in to view your shopping cart</p>
-            <button @onclick="RedirectToLogin" class="btn-login">Log In</button>
-        </div>
-    </NotAuthorized>
-</AuthorizeView>
-</CascadingAuthenticationState>
-<style>
-    .cart-container {
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        min-height: 100vh;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-        padding: 1rem;
-    }
-
-    .cart-card {
-        width: 100%;
-        max-width: 60rem;
-        background-color: rgba(255, 255, 255, 0.95);
-        border-radius: 0.5rem;
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
-        overflow: hidden;
-        transition: transform 0.3s ease;
-        margin-top: 2rem;
-    }
-
-    .cart-header {
-        background: linear-gradient(90deg, #2b5876 0%, #4e4376 100%);
-        color: white;
-        padding: 1.5rem;
-        text-align: center;
-    }
-
-    .cart-content {
-        padding: 1.5rem;
-    }
-
-    .cart-item {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem;
-        border-bottom: 1px solid #eee;
-        align-items: center;
-    }
-
-    .item-image {
-        width: 100px;
-        height: 140px;
-        flex-shrink: 0;
-        margin: 0 auto;
-    }
-
-    .item-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 5px;
-    }
-
-    .item-info {
-        flex: 1;
-        min-width: 200px;
-        padding-right: 1rem;
-    }
-
-    .item-info h3 {
-        margin: 0 0 0.5rem 0;
-        font-size: 1.1rem;
-    }
-
-    .item-controls {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 1rem;
-        margin: 0.5rem 0;
-    }
-
-    .quantity-control {
-        display: flex;
-        align-items: center;
-    }
-
-    .quantity-btn {
-        width: 1.75rem;
-        height: 1.75rem;
-        background-color: #f0f0f0;
-        border: 1px solid #ddd;
-        border-radius: 0.25rem;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .quantity {
-        margin: 0 0.75rem;
-        min-width: 1.5rem;
-        text-align: center;
-    }
-
-    .remove-btn {
-        background: none;
-        border: none;
-        color: #999;
-        font-size: 1.5rem;
-        cursor: pointer;
-        padding: 0 0.5rem;
-        line-height: 1;
-    }
-
-    .remove-btn:hover {
-        color: #d9534f;
-    }
-
-    .cart-summary {
-        background-color: #f9f9f9;
-        padding: 1rem;
-        border-radius: 0.25rem;
-        margin: 1rem 0;
-    }
-
-    .summary-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 0.5rem 0;
-        font-weight: 600;
-    }
-
-    .cart-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-    }
-
-    .btn-checkout {
-        display: block;
-        width: 100%;
-        padding: 0.75rem;
-        background: linear-gradient(90deg, #2b5876 0%, #4e4376 100%);
-        color: white;
-        border: none;
-        border-radius: 0.25rem;
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .btn-checkout:hover {
-        background: linear-gradient(90deg, #1a3c5a 0%, #3a325b 100%);
-    }
-
-    .continue-shopping {
-        display: block;
-        text-align: center;
-        color: #4e4376;
-        text-decoration: none;
-        font-size: 0.9rem;
-    }
-
-    .empty-cart {
-        text-align: center;
-        padding: 2rem 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .empty-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        opacity: 0.7;
-    }
-
-    .empty-cart h3 {
-        margin: 0.5rem 0;
-        font-size: 1.5rem;
-        color: #333;
-    }
-
-    .empty-cart p {
-        margin-bottom: 1.5rem;
-        color: #666;
-    }
-
-    .btn-continue {
-        display: inline-block;
-        padding: 0.75rem 1.5rem;
-        background: linear-gradient(90deg, #2b5876 0%, #4e4376 100%);
-        color: white;
-        text-decoration: none;
-        border-radius: 0.25rem;
-        font-weight: 500;
-    }
-</style>
-
 
 @code {
     private List<CartItemDTO> cartItems = new List<CartItemDTO>();
-    private bool isAuthenticated = false;
+    private const string CART_STORAGE_KEY = "manastorm-cart";
+    private bool isInitialized = false;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        // Initialize with empty list for server-side prerendering
+        cartItems = new List<CartItemDTO>();
+    }
 
-        if (user.Identity?.IsAuthenticated == true)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !isInitialized)
         {
-            Console.WriteLine($"User is authenticated: {user.Identity.Name}");
-            try
-            {
-                cartItems = await ShoppingCartService.GetCartItemsAsync();
-                Console.WriteLine($"Cart items loaded: {cartItems.Count}");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error loading cart items: {ex.Message}");
-            }
-        }
-        else
-        {
-            Console.WriteLine("User is not authenticated");
+            await LoadCartFromLocalStorage();
+            isInitialized = true;
+            StateHasChanged();
         }
     }
 
-    private void RedirectToLogin()
+    private async Task LoadCartFromLocalStorage()
     {
-        var returnUrl = Uri.EscapeDataString(NavigationManager.Uri);
-        Console.WriteLine($"Redirecting to login. Return URL: {returnUrl}");
-        NavigationManager.NavigateTo($"/login?returnUrl={returnUrl}", forceLoad: true);
-    }
-
-    // Log when an authorized user sees the cart
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender)
+        try
         {
-            if (isAuthenticated)
+            Console.WriteLine("Loading cart from local storage");
+            var cartJson = await LocalStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
+
+            if (!string.IsNullOrEmpty(cartJson))
             {
-                Console.WriteLine("User is authorized to view the cart.");
+                cartItems = System.Text.Json.JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson,
+                    new System.Text.Json.JsonSerializerOptions()) ?? new List<CartItemDTO>();
             }
-            else
-            {
-                Console.WriteLine("User is not authorized to view the cart.");
-            }
+            Console.WriteLine($"Cart items loaded: {cartItems.Count}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading cart items: {ex.Message}");
+            cartItems = new List<CartItemDTO>();
         }
     }
 
     private async Task UpdateQuantity(long cardId, int newQuantity)
     {
         Console.WriteLine($"Updating quantity for cardId: {cardId}, newQuantity: {newQuantity}");
-        await ShoppingCartService.UpdateQuantityAsync(cardId, newQuantity);
-        cartItems = await ShoppingCartService.GetCartItemsAsync();
-        Console.WriteLine($"Updated cart items count: {cartItems.Count}");
+
+        if (newQuantity <= 0)
+        {
+            await RemoveFromCart(cardId);
+            return;
+        }
+
+        var item = cartItems.FirstOrDefault(i => i.CardId == cardId);
+        if (item != null)
+        {
+            item.Quantity = newQuantity;
+            await SaveCartToLocalStorage();
+        }
     }
 
     private async Task RemoveFromCart(long cardId)
     {
         Console.WriteLine($"Removing cardId: {cardId} from cart.");
-        await ShoppingCartService.RemoveFromCartAsync(cardId);
-        cartItems = await ShoppingCartService.GetCartItemsAsync();
+        cartItems.RemoveAll(i => i.CardId == cardId);
+        await SaveCartToLocalStorage();
+    }
+
+    private async Task SaveCartToLocalStorage()
+    {
+        var cartJson = System.Text.Json.JsonSerializer.Serialize(cartItems);
+        await LocalStorageService.SetItemAsStringAsync(CART_STORAGE_KEY, cartJson);
         Console.WriteLine($"Updated cart items count: {cartItems.Count}");
     }
 
