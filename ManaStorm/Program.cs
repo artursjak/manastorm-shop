@@ -8,6 +8,7 @@ using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using ILocalStorageService = ManaStorm.Services.ILocalStorageService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,7 +33,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<ICardService, CardService>();
 
 builder.Services.AddBlazoredLocalStorage();
-builder.Services.AddScoped<IManaStormLocalStorageService, LocalStorageService>();
+builder.Services.AddScoped<ILocalStorageService, LocalStorageService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 

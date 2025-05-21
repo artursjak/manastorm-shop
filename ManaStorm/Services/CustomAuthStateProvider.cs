@@ -1,21 +1,17 @@
-﻿using System;
-using System.Security.Claims;
-using System.Threading.Tasks;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.IdentityModel.Tokens.Jwt;
-using Microsoft.AspNetCore.Http;
-using Microsoft.JSInterop;
 
 namespace ManaStorm.Services
 {
     public class CustomAuthStateProvider : AuthenticationStateProvider
     {
-        private readonly IManaStormLocalStorageService _localStorage;
+        private readonly ILocalStorageService _localStorage;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
         private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
-        public CustomAuthStateProvider(IManaStormLocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
+        public CustomAuthStateProvider(ILocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
         {
             _localStorage = localStorage;
             _httpContextAccessor = httpContextAccessor;

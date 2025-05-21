@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using ManaStorm.Data;
 using ManaStorm.Models;
+using ManaStorm.ModelsDTO;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
@@ -18,13 +19,13 @@ namespace ManaStorm.Services
     public class AuthService : IAuthService
     {
         private readonly IConfiguration _configuration;
-        private readonly IManaStormLocalStorageService _localStorage;
+        private readonly ILocalStorageService _localStorage;
         private readonly MyDbContext _dbContext;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public AuthService(
             IConfiguration configuration, 
-            IManaStormLocalStorageService localStorage, 
+            ILocalStorageService localStorage, 
             MyDbContext dbContext,
             IHttpContextAccessor httpContextAccessor)
         {
@@ -36,14 +37,23 @@ namespace ManaStorm.Services
 
         public async Task<AuthResult> Login(string username, string password)
         {
+            // Check database for user with matching username
             var user = await _dbContext.Users
                 .FirstOrDefaultAsync(u => u.Username == username);
 
             if (user != null)
             {
+                // Add password verification - only generate token if password matches
                 if (user.Password == password)
                 {
-                    var token = GenerateJwtToken(user);
+                    UserDTO userDto = new UserDTO
+                    {
+                        Id = user.Id,
+                        Username = user.Username,
+                        Email = user.Email,
+                        CreatedAt = user.CreatedAt
+                    };
+                    string token = GenerateJwtToken(userDto);
                     
                     return new AuthResult
                     {
@@ -62,9 +72,10 @@ namespace ManaStorm.Services
                 }
             }
 
+            // Fallback to hardcoded admin account for development
             if (username == "admin" && password == "password")
             {
-                var adminUser = new User { Id = 0, Username = "admin", Email = "admin@example.com" };
+                var adminUser = new UserDTO { Id = 0, Username = "admin", Email = "admin@example.com" };
                 var token = GenerateJwtToken(adminUser);
                 
                 return new AuthResult
@@ -84,6 +95,7 @@ namespace ManaStorm.Services
 
         public async Task<AuthResult> Register(string username, string email, string password)
         {
+            // Check if user already exists
             var existingUser = await _dbContext.Users.AnyAsync(u => 
                 u.Username == username || u.Email == email);
 
@@ -96,6 +108,7 @@ namespace ManaStorm.Services
                 };
             }
 
+            // Create new user
             var newUser = new User
             {
                 Username = username,
@@ -107,7 +120,16 @@ namespace ManaStorm.Services
             _dbContext.Users.Add(newUser);
             await _dbContext.SaveChangesAsync();
 
-            var token = GenerateJwtToken(newUser);
+// Create DTO from saved entity
+            UserDTO userDto = new UserDTO
+            {
+                Id = newUser.Id,
+                Username = newUser.Username,
+                Email = newUser.Email,
+                CreatedAt = newUser.CreatedAt
+            };
+
+            string token = GenerateJwtToken(userDto);
             
             return new AuthResult
             {
@@ -122,13 +144,14 @@ namespace ManaStorm.Services
             await _localStorage.RemoveItemAsync("authToken");
             await _localStorage.RemoveItemAsync("authTokenExpiration");
             
+            // Sign out of cookie authentication
             if (_httpContextAccessor.HttpContext != null)
             {
                 await _httpContextAccessor.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             }
         }
 
-        private string GenerateJwtToken(User user)
+        private string GenerateJwtToken(UserDTO user)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? "defaultSecretKey12345678901234567890"));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
