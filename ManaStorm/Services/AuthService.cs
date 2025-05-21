@@ -1,16 +1,21 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+﻿using System;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.Tasks;
 using ManaStorm.Data;
 using ManaStorm.Models;
 using ManaStorm.ModelsDTO;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
-namespace ManaStorm.Services;
-
+namespace ManaStorm.Services
+{
     public class AuthService : IAuthService
     {
         private readonly IConfiguration _configuration;
@@ -32,11 +37,13 @@ namespace ManaStorm.Services;
 
         public async Task<AuthResult> Login(string username, string password)
         {
+            // Check database for user with matching username
             var user = await _dbContext.Users
                 .FirstOrDefaultAsync(u => u.Username == username);
 
             if (user != null)
             {
+                // Add password verification - only generate token if password matches
                 if (user.Password == password)
                 {
                     UserDTO userDto = new UserDTO
@@ -65,6 +72,7 @@ namespace ManaStorm.Services;
                 }
             }
 
+            // Fallback to hardcoded admin account for development
             if (username == "admin" && password == "password")
             {
                 var adminUser = new UserDTO { Id = 0, Username = "admin", Email = "admin@example.com" };
@@ -87,6 +95,7 @@ namespace ManaStorm.Services;
 
         public async Task<AuthResult> Register(string username, string email, string password)
         {
+            // Check if user already exists
             var existingUser = await _dbContext.Users.AnyAsync(u => 
                 u.Username == username || u.Email == email);
 
@@ -100,16 +109,14 @@ namespace ManaStorm.Services;
             }
 
             // Create new user
-            // Create new user entity
             var newUser = new User
             {
                 Username = username,
                 Email = email,
-                Password = password, // Note: You should hash this password
+                Password = password,
                 CreatedAt = DateTime.Now
             };
 
-// Add to database and save
             _dbContext.Users.Add(newUser);
             await _dbContext.SaveChangesAsync();
 
@@ -137,6 +144,7 @@ namespace ManaStorm.Services;
             await _localStorage.RemoveItemAsync("authToken");
             await _localStorage.RemoveItemAsync("authTokenExpiration");
             
+            // Sign out of cookie authentication
             if (_httpContextAccessor.HttpContext != null)
             {
                 await _httpContextAccessor.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -167,4 +175,4 @@ namespace ManaStorm.Services;
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
-
+}
