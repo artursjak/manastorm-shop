@@ -58,7 +58,9 @@
                         <option value="">All Rarities</option>
                         @foreach (var rarity in Rarities)
                         {
-                            <option value="@rarity">@rarity</option>
+                            <option value="@rarity">
+                                @(RarityNames.TryGetValue(rarity, out var fullName) ? fullName : rarity)
+                            </option>
                         }
                     </InputSelect>
                 </div>
@@ -326,4 +328,14 @@
             FilterModel = new CardFilterModel();
         }
     }
+    
+    private Dictionary<string, string> RarityNames { get; } = new Dictionary<string, string>
+    {
+        { "C", "Common" },
+        { "U", "Uncommon" },
+        { "R", "Rare" },
+        { "M", "Mythic" },
+        { "S", "Special" },
+        { "B", "Bonus" }
+    };
 }
