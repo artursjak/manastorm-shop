@@ -203,42 +203,23 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
-        {
-            await LoadCartFromLocalStorage();
-            isLoaded = true;
-            StateHasChanged();
-        }
+        ShoppingCartService.OnCartUpdated += HandleCartUpdated;
+        await LoadCartAsync();
+        await LoadSavedFiltersAsync();
+        ApplyFiltersInternal();
+        isLoaded = true;
     }
 
-    private async Task LoadCartFromLocalStorage()
+    public void Dispose()
     {
-        try
-        {
-            Console.WriteLine("Loading cart from local storage");
-            var cartJson = await LocalStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
-
-            if (!string.IsNullOrEmpty(cartJson))
-            {
-                cartItems = System.Text.Json.JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson,
-                    new System.Text.Json.JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    }) ?? new List<CartItemDTO>();
-            }
-
-            Console.WriteLine($"Cart items loaded: {cartItems.Count}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error loading cart items: {ex.Message}");
-            cartItems = new List<CartItemDTO>();
-        }
+        ShoppingCartService.OnCartUpdated -= HandleCartUpdated;
     }
 
-    private async Task UpdateQuantity(long cardId, int newQuantity)
+    private void HandleCartUpdated()
     {
-        Console.WriteLine($"Updating quantity for cardId: {cardId}, newQuantity: {newQuantity}");
+        ApplyFiltersInternal();
+        StateHasChanged();
+    }
 
     private async Task LoadCartAsync()
     {
@@ -247,35 +228,66 @@
 
     private async Task RemoveFromCart(long cardId)
     {
-        Console.WriteLine($"Removing cardId: {cardId} from cart.");
-        cartItems.RemoveAll(i => i.CardId == cardId);
-        await SaveCartToLocalStorage();
-    }
-
-    private async Task SaveCartToLocalStorage()
-    {
-        try
-        {
-            var cartJson = System.Text.Json.JsonSerializer.Serialize(cartItems);
-            await LocalStorageService.SetItemAsStringAsync(CART_STORAGE_KEY, cartJson);
-            Console.WriteLine($"Updated cart items count: {cartItems.Count}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error saving cart: {ex.Message}");
-        }
+        await ShoppingCartService.RemoveFromCartAsync(cardId);
+        await LoadCartAsync();
+        ApplyFiltersInternal();
     }
 
     private async Task CheckoutAsync()
     {
-        // Add your checkout logic here
         NavigationManager.NavigateTo("/checkout");
     }
 
     private void NavigateToHome()
     {
-        Console.WriteLine("Navigating to home page.");
         NavigationManager.NavigateTo("/");
     }
 
+    private async Task ApplyFilters()
+    {
+        await SaveFiltersToLocalStorageAsync();
+        ApplyFiltersInternal();
+    }
+
+    private void ApplyFiltersInternal()
+    {
+        filteredCartItems = ShoppingCartService.ApplyFilters(cartItems, FilterModel);
+    }
+
+    private async Task SaveFiltersToLocalStorageAsync()
+    {
+        try
+        {
+            string filterJson = JsonSerializer.Serialize(FilterModel);
+            await LocalStorageService.SetItemAsStringAsync(CART_FILTER_STORAGE_KEY, filterJson);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving cart filters to local storage: {ex.Message}");
+        }
+    }
+
+    private async Task LoadSavedFiltersAsync()
+    {
+        try
+        {
+            string filterJson = await LocalStorageService.GetItemAsStringAsync(CART_FILTER_STORAGE_KEY);
+            if (!string.IsNullOrEmpty(filterJson))
+            {
+                FilterModel = JsonSerializer.Deserialize<CardFilterModel>(filterJson) ?? new CardFilterModel();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading cart filters from local storage: {ex.Message}");
+            FilterModel = new CardFilterModel();
+        }
+    }
+
+    private async Task ResetFilters()
+    {
+        FilterModel = new CardFilterModel();
+        await SaveFiltersToLocalStorageAsync();
+        ApplyFiltersInternal();
+    }
 }
