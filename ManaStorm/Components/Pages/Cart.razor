@@ -33,6 +33,64 @@
                                    class="search-input" />
                     </div>
 
+                    <div class="filter-group">
+                        <span>Colors</span>
+                        <div class="color-options">
+                            <div>
+                                <InputCheckbox @bind-Value="FilterModel.IsWhite" id="filter-white" />
+                                <label for="filter-white">White</label>
+                            </div>
+                            <div>
+                                <InputCheckbox @bind-Value="FilterModel.IsBlue" id="filter-blue" />
+                                <label for="filter-blue">Blue</label>
+                            </div>
+                            <div>
+                                <InputCheckbox @bind-Value="FilterModel.IsBlack" id="filter-black" />
+                                <label for="filter-black">Black</label>
+                            </div>
+                            <div>
+                                <InputCheckbox @bind-Value="FilterModel.IsRed" id="filter-red" />
+                                <label for="filter-red">Red</label>
+                            </div>
+                            <div>
+                                <InputCheckbox @bind-Value="FilterModel.IsGreen" id="filter-green" />
+                                <label for="filter-green">Green</label>
+                            </div>
+                            <div>
+                                <InputCheckbox @bind-Value="FilterModel.IsColorless" id="filter-colorless" />
+                                <label for="filter-colorless">Colorless</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filter-cardType">Card Type</label>
+                        <InputSelect @bind-Value="FilterModel.SelectedCardType" id="filter-cardType">
+                            <option value="">Any</option>
+                            <option value="Creature">Creature</option>
+                            <option value="Instant">Instant</option>
+                            <option value="Sorcery">Sorcery</option>
+                            <option value="Artifact">Artifact</option>
+                            <option value="Enchantment">Enchantment</option>
+                            <option value="Land">Land</option>
+                            <option value="Planeswalker">Planeswalker</option>
+                            <option value="Battle">Battle</option>
+                            <option value="Legendary">Legendary</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filter-rarity">Rarity</label>
+                        <InputSelect @bind-Value="FilterModel.SelectedRarity" id="filter-rarity">
+                            <option value="">Any</option>
+                            <option value="common">Common</option>
+                            <option value="uncommon">Uncommon</option>
+                            <option value="rare">Rare</option>
+                            <option value="mythic">Mythic</option>
+                            <option value="special">Special</option>
+                            <option value="bonus">Bonus</option>
+                        </InputSelect>
+                    </div>
                     
 
                     <div class="filter-actions">
@@ -108,10 +166,12 @@
 
 @code {
     private List<CartItemDTO> cartItems = new List<CartItemDTO>();
-    private const string CART_STORAGE_KEY = "manastorm-cart";
+    private List<CartItemDTO> filteredCartItems = new List<CartItemDTO>();
+    private CardFilterModel FilterModel { get; set; } = new CardFilterModel();
+    private const string CART_FILTER_STORAGE_KEY = "manastorm-cart-cardfilter";
     private bool isLoaded = false;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
         if (firstRender)
         {
@@ -150,18 +210,9 @@
     {
         Console.WriteLine($"Updating quantity for cardId: {cardId}, newQuantity: {newQuantity}");
 
-        if (newQuantity <= 0)
-        {
-            await RemoveFromCart(cardId);
-            return;
-        }
-
-        var item = cartItems.FirstOrDefault(i => i.CardId == cardId);
-        if (item != null)
-        {
-            item.Quantity = newQuantity;
-            await SaveCartToLocalStorage();
-        }
+    private async Task LoadCartAsync()
+    {
+        cartItems = await ShoppingCartService.GetCartItemsAsync();
     }
 
     private async Task RemoveFromCart(long cardId)
