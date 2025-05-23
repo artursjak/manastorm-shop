@@ -340,3 +340,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 ManaStorm/obj/
+obj/
+
+ManaStorm/bin/
+bin/
