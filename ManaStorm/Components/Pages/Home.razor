@@ -155,10 +155,12 @@
 
         <div class="pagination">
             <button type="button" class="page-btn" @onclick="PreviousPage"
-                    disabled="@(CurrentPage <= 1 || IsLoading)">Previous</button>
-            <span class="page-indicator">Page @CurrentPage of @TotalPages</span>
+                    disabled="@(CurrentPage <= 1 || IsLoading || TotalCardCount == 0)">Previous</button>
+            <span class="page-indicator">
+        Page @(TotalCardCount > 0 ? CurrentPage : 0) of @(TotalCardCount > 0 ? TotalPages : 0)
+    </span>
             <button type="button" class="page-btn" @onclick="NextPage"
-                    disabled="@(CurrentPage >= TotalPages || IsLoading)">Next</button>
+                    disabled="@(CurrentPage >= TotalPages || IsLoading || TotalCardCount == 0)">Next</button>
         </div>
     </div>
 
