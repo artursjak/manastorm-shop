@@ -80,14 +80,26 @@
     {
         if (Card != null)
         {
+            var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
+            
+            int manaValue = ParseManaValue(Card.ManaCost);
+            
+            int power = int.TryParse(Card.Power, out int p) ? p : 0;
+            int toughness = int.TryParse(Card.Toughness, out int t) ? t : 0;
+
             var cartItem = new CartItemDTO
             {
                 CardId = Card.Id,
                 CardName = Card.Name,
                 OriginalImageUrl = Card.OriginalImageUrl,
-                Quantity = 1
+                Colors = colors,
+                TypeLine = Card.Type,
+                Rarity = Card.RarityCode,
+                ManaValue = manaValue,
+                Power = power,
+                Toughness = toughness
             };
-        
+
             await CartService.AddToCartAsync(cartItem);
             NavigationManager.NavigateTo("/cart");
         }
