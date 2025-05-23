@@ -3,7 +3,7 @@ using ModelsDTO;
 using Models;
 public interface ICardService
 {
-    Task<Card> GetCardByIdAsync(long cardId);
+    Task<CardDTO> GetCardByIdAsync(long cardId);
     Task<CardSearchResultDTO> GetCardsAsync(
         int pageSize,
         int pageNumber,

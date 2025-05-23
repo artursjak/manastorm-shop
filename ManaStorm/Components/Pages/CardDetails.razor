@@ -1,5 +1,6 @@
 ﻿@page "/card-details/{CardId:long}"
 @using ManaStorm.Models
+@using ManaStorm.ModelsDTO
 @using ManaStorm.Services
 @inject NavigationManager NavigationManager
 @inject ICardService CardService
@@ -23,7 +24,7 @@
                 <h3>@Card.Name</h3>
                 <p>Type: <span>@Card.Type</span></p>
                 <p>Rarity: <span>@Card.RarityCode</span></p>
-                <p>Color: <span>@string.Join(", ", Card.CardColors.Select(cc => cc.Color.Name))</span></p>
+                <p>Color: <span>@Card.Color</span></p>
                 <p>Mana Value: <span>@Card.ManaCost</span></p>
                 @if (!string.IsNullOrEmpty(Card.Power))
                 {
@@ -52,7 +53,7 @@
     [Parameter]
     public long CardId { get; set; }
 
-    private Card Card { get; set; }
+    private CardDTO Card { get; set; }
 
     protected override async Task OnInitializedAsync()
     {

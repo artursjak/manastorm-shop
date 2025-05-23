@@ -149,7 +149,7 @@ namespace ManaStorm.Services;
             };
         }
 
-        public async Task<Card> GetCardByIdAsync(long cardId)
+        public async Task<CardDTO> GetCardByIdAsync(long cardId)
         {
             var card = await _dbContext.Cards
                 .Include(c => c.CardColors)
@@ -164,7 +164,7 @@ namespace ManaStorm.Services;
                 throw new KeyNotFoundException($"Card with ID {cardId} not found.");
             }
             
-            var cardDetails = new Card
+            var cardDetails = new CardDTO
             {
                 Id = card.Id,
                 Name = card.Name,
@@ -175,7 +175,7 @@ namespace ManaStorm.Services;
                 Toughness = card.Toughness,
                 Text = card.Text,
                 OriginalImageUrl = card.OriginalImageUrl,
-                CardColors = card.CardColors
+                Color = string.Join(", ", card.CardColors.Select(cc => cc.Color.Name)),
             };
 
             return cardDetails;
