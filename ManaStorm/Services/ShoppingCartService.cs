@@ -45,7 +45,20 @@ namespace ManaStorm.Services
         {
             _cartItems.Clear();
             await SaveCartToLocalStorageAsync();
-            NotifyCartUpdated();
+            OnCartUpdated?.Invoke();
+        }
+
+        public string GetColorName(string colorCode)
+        {
+            return colorCode switch
+            {
+                "W" => "White",
+                "U" => "Blue",
+                "B" => "Black",
+                "R" => "Red",
+                "G" => "Green",
+                _ => colorCode
+            };
         }
 
         private async Task LoadCartFromLocalStorageAsync()
