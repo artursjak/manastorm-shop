@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\Mana_Storm.props" />
-</Project>
