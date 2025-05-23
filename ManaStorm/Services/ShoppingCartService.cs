@@ -47,6 +47,35 @@ namespace ManaStorm.Services
             await SaveCartToLocalStorageAsync();
             OnCartUpdated?.Invoke();
         }
+        public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filters)
+        {
+            if (filters == null) return items;
+
+            var filteredItems = new List<CartItemDTO>(items);
+            
+            if (!string.IsNullOrWhiteSpace(filters.SearchText))
+            {
+                string searchText = filters.SearchText.ToLower();
+                filteredItems = filteredItems.Where(item =>
+                    item.CardName?.ToLower().Contains(searchText) == true).ToList();
+            }
+            
+            if (filters.IsWhite || filters.IsBlue || filters.IsBlack ||
+                filters.IsRed || filters.IsGreen || filters.IsColorless)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    (filters.IsWhite && item.Colors != null && item.Colors.Contains("W")) ||
+                    (filters.IsBlue && item.Colors != null && item.Colors.Contains("U")) ||
+                    (filters.IsBlack && item.Colors != null && item.Colors.Contains("B")) ||
+                    (filters.IsRed && item.Colors != null && item.Colors.Contains("R")) ||
+                    (filters.IsGreen && item.Colors != null && item.Colors.Contains("G")) ||
+                    (filters.IsColorless && (item.Colors == null || item.Colors.Length == 0))
+                ).ToList();
+            }
+            
+
+            return filteredItems.OrderBy(item => item.CardName).ToList();
+        }
 
         public string GetColorName(string colorCode)
         {
