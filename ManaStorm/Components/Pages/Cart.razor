@@ -91,7 +91,37 @@
                             <option value="bonus">Bonus</option>
                         </InputSelect>
                     </div>
-                    
+                    <details class="advanced-filters">
+                        <summary>Advanced Filters</summary>
+                        <div>
+                            <div class="range-filter">
+                                <label for="filter-min-mana">Mana Value</label>
+                                <div class="range-inputs">
+                                    <InputNumber @bind-Value="FilterModel.MinManaValue" id="filter-min-mana" />
+                                    <span>to</span>
+                                    <InputNumber @bind-Value="FilterModel.MaxManaValue" id="filter-max-mana" />
+                                </div>
+                            </div>
+
+                            <div class="range-filter">
+                                <label for="filter-min-power">Power</label>
+                                <div class="range-inputs">
+                                    <InputNumber @bind-Value="FilterModel.MinPower" id="filter-min-power" />
+                                    <span>to</span>
+                                    <InputNumber @bind-Value="FilterModel.MaxPower" id="filter-max-power" />
+                                </div>
+                            </div>
+
+                            <div class="range-filter">
+                                <label for="filter-min-toughness">Toughness</label>
+                                <div class="range-inputs">
+                                    <InputNumber @bind-Value="FilterModel.MinToughness" id="filter-min-toughness" />
+                                    <span>to</span>
+                                    <InputNumber @bind-Value="FilterModel.MaxToughness" id="filter-max-toughness" />
+                                </div>
+                            </div>
+                        </div>
+                    </details>
 
                     <div class="filter-actions">
                         <button type="submit">Apply</button>

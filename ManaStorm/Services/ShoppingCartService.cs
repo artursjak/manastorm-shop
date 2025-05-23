@@ -72,7 +72,61 @@ namespace ManaStorm.Services
                     (filters.IsColorless && (item.Colors == null || item.Colors.Length == 0))
                 ).ToList();
             }
+            if (!string.IsNullOrEmpty(filters.SelectedCardType))
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.TypeLine?.Contains(filters.SelectedCardType, StringComparison.OrdinalIgnoreCase) == true
+                ).ToList();
+            }
             
+            if (!string.IsNullOrEmpty(filters.SelectedRarity))
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.Rarity?.Equals(filters.SelectedRarity, StringComparison.OrdinalIgnoreCase) == true
+                ).ToList();
+            }
+            
+            if (filters.MinManaValue > 0)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.ManaValue >= filters.MinManaValue
+                ).ToList();
+            }
+
+            if (filters.MaxManaValue > 0)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.ManaValue <= filters.MaxManaValue
+                ).ToList();
+            }
+            
+            if (filters.MinPower > 0)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.Power >= filters.MinPower
+                ).ToList();
+            }
+
+            if (filters.MaxPower > 0)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.Power <= filters.MaxPower
+                ).ToList();
+            }
+            
+            if (filters.MinToughness > 0)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.Toughness >= filters.MinToughness
+                ).ToList();
+            }
+
+            if (filters.MaxToughness > 0)
+            {
+                filteredItems = filteredItems.Where(item =>
+                    item.Toughness <= filters.MaxToughness
+                ).ToList();
+            }
 
             return filteredItems.OrderBy(item => item.CardName).ToList();
         }
