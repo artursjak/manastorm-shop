@@ -144,7 +144,8 @@ namespace ManaStorm.Services;
             return new CardSearchResultDTO
             {
                 Cards = paginatedCards,
-                TotalPages = totalPages
+                TotalPages = totalPages,
+                TotalCards = totalCards
             };
         }
 
