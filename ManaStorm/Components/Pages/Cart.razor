@@ -1,12 +1,14 @@
 ﻿@page "/cart"
 @using ManaStorm.Services
 @using ManaStorm.Models
+@using System.Text.Json
 @using ManaStorm.ModelsDTO
 @inject NavigationManager NavigationManager
+@inject IShoppingCartService ShoppingCartService
 @inject ILocalStorageService LocalStorageService
 @rendermode InteractiveServer
 
-<PageTitle>Shopping Cart - ManaStorm</PageTitle>
+<link href="cart.css" rel="stylesheet" />
 
 <div class="cart-container">
     <div class="cart-card">
@@ -38,35 +40,26 @@
                                     <span class="quantity">@item.Quantity</span>
                                     <button @onclick="() => UpdateQuantity(item.CardId, item.Quantity + 1)" class="quantity-btn">+</button>
                                 </div>
-                                <button @onclick="() => RemoveFromCart(item.CardId)" class="remove-btn">×</button>
+                                <button @onclick="() => RemoveFromCart(item.CardId)" class="remove-btn" aria-label="Remove @item.CardName from cart">×</button>
                             </div>
-                        </div>
-                    }
-                </div>
-
-                <div class="cart-summary">
-                    <div class="summary-row">
-                        <span>Total Cards:</span>
-                        <span>@cartItems.Sum(item => item.Quantity)</span>
+                        }
                     </div>
-                </div>
 
-                <div class="cart-actions">
-                    <button @onclick="CheckoutAsync" class="btn-checkout">Proceed to Checkout</button>
-                    <a @onclick="NavigateToHome" @onclick:preventDefault href="/" class="continue-shopping">Continue Shopping</a>
-                </div>
-            }
-            else
-            {
-                <div class="empty-cart">
-                    <div class="empty-icon">🛒</div>
-                    <h3>Your cart is empty</h3>
-                    <p>Looks like you haven't added any cards to your cart yet.</p>
-                    <a @onclick="NavigateToHome" @onclick:preventDefault href="/" class="btn-continue">Start Shopping</a>
-                </div>
-            }
+                    <div class="cart-summary">
+                        <div class="total">
+                            <span>Total Cards:</span>
+                            <span>@filteredCartItems.Count()</span>
+                        </div>
+
+                        <div class="cart-actions">
+                            <button @onclick="NavigateToHome" class="btn-secondary">Continue Shopping</button>
+                            <button @onclick="CheckoutAsync" class="btn-primary">Proceed to Checkout</button>
+                        </div>
+                    </div>
+                }
+            </main>
         </div>
-    </div>
+    }
 </div>
 
 @code {
