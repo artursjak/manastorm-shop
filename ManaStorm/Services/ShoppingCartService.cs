@@ -9,12 +9,12 @@ namespace ManaStorm.Services
     public class ShoppingCartService
     {
         private const string CART_STORAGE_KEY = "manastorm-cart";
-        private readonly IManaStormLocalStorageService _localStorageService;
+        private readonly ILocalStorageService _localStorageService;
         private List<CartItemDTO> _cartItems = new();
 
         public event Action? OnCartUpdated;
 
-        public ShoppingCartService(IManaStormLocalStorageService localStorageService)
+        public ShoppingCartService(ILocalStorageService localStorageService)
         {
             _localStorageService = localStorageService;
         }

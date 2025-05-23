@@ -25,4 +25,5 @@ public class LocalStorageService : ILocalStorageService
     {
         await _blazoredLocalStorage.RemoveItemAsync(key);
     }
+    
 }
