@@ -104,4 +104,23 @@
             NavigationManager.NavigateTo("/cart");
         }
     }
+    
+    private int ParseManaValue(string manaCost)
+    {
+        if (string.IsNullOrEmpty(manaCost))
+            return 0;
+        
+        int total = 0;
+        var parts = manaCost.Split(new[] { '{', '}' }, StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var part in parts)
+        {
+            if (int.TryParse(part, out int value))
+                total += value;
+            else if (!string.IsNullOrWhiteSpace(part))
+                total += 1; 
+        }
+
+        return total;
+    }
 }
