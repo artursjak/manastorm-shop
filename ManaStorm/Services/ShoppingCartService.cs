@@ -1,77 +1,49 @@
 ﻿using System.Text.Json;
 using ManaStorm.ModelsDTO;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using ManaStorm.Models;
 
 namespace ManaStorm.Services
 {
-    public class ShoppingCartService
+    public class ShoppingCartService : IShoppingCartService
     {
         private const string CART_STORAGE_KEY = "manastorm-cart";
         private readonly ILocalStorageService _localStorageService;
         private List<CartItemDTO> _cartItems = new();
 
-        public event Action? OnCartUpdated;
+        public event Action OnCartUpdated;
 
         public ShoppingCartService(ILocalStorageService localStorageService)
         {
             _localStorageService = localStorageService;
         }
 
-        public async Task InitializeAsync()
+        public async Task<List<CartItemDTO>> GetCartItemsAsync()
         {
-            await LoadCartFromLocalStorageAsync();
-        }
-
-        public IReadOnlyList<CartItemDTO> GetCartItems()
-        {
-            return _cartItems.AsReadOnly();
-        }
-
-        public int GetTotalQuantity()
-        {
-            return _cartItems.Sum(item => item.Quantity);
-        }
-
-        public async Task AddToCartAsync(CartItemDTO newItem)
-        {
-            var existingItem = _cartItems.FirstOrDefault(item => item.CardId == newItem.CardId);
-            if (existingItem != null)
+            if (_cartItems.Count == 0)
             {
-                existingItem.Quantity += newItem.Quantity;
-            }
-            else
-            {
-                _cartItems.Add(newItem);
+                await LoadCartFromLocalStorageAsync();
             }
 
+            return _cartItems;
+        }
+
+        public async Task AddToCartAsync(CartItemDTO item)
+        {
+            _cartItems.Add(item);
             await SaveCartToLocalStorageAsync();
-            NotifyCartUpdated();
-        }
-
-        public async Task UpdateQuantityAsync(long cardId, int newQuantity)
-        {
-            var item = _cartItems.FirstOrDefault(i => i.CardId == cardId);
-            if (item != null)
-            {
-                if (newQuantity <= 0)
-                {
-                    _cartItems.Remove(item);
-                }
-                else
-                {
-                    item.Quantity = newQuantity;
-                }
-
-                await SaveCartToLocalStorageAsync();
-                NotifyCartUpdated();
-            }
+            OnCartUpdated?.Invoke();
         }
 
         public async Task RemoveFromCartAsync(long cardId)
         {
-            _cartItems.RemoveAll(item => item.CardId == cardId);
+            _cartItems.RemoveAll(i => i.CardId == cardId);
+            await SaveCartToLocalStorageAsync();
+            OnCartUpdated?.Invoke();
+        }
+
+        public async Task ClearCartAsync()
+        {
+            _cartItems.Clear();
             await SaveCartToLocalStorageAsync();
             NotifyCartUpdated();
         }
@@ -81,16 +53,19 @@ namespace ManaStorm.Services
             try
             {
                 var cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
+
                 if (!string.IsNullOrEmpty(cartJson))
                 {
-                    _cartItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    }) ?? new List<CartItemDTO>();
+                    _cartItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        }) ?? new List<CartItemDTO>();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"Error loading cart items: {ex.Message}");
                 _cartItems = new List<CartItemDTO>();
             }
         }
@@ -102,15 +77,10 @@ namespace ManaStorm.Services
                 var cartJson = JsonSerializer.Serialize(_cartItems);
                 await _localStorageService.SetItemAsStringAsync(CART_STORAGE_KEY, cartJson);
             }
-            catch
+            catch (Exception ex)
             {
-                // Log or handle errors as needed
+                Console.WriteLine($"Error saving cart: {ex.Message}");
             }
-        }
-
-        private void NotifyCartUpdated()
-        {
-            OnCartUpdated?.Invoke();
         }
     }
 }
