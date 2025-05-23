@@ -13,7 +13,6 @@
                 </a></li>
                 <li><a href="/cart">Shopping Cart</a></li>
                 <li><a href="/login" class="login-button">Log In</a></li>
-        <li><a href="/contact">Contact</a></li>
     </ul>
 </nav>
 
@@ -96,6 +95,6 @@
     private async Task Logout()
     {
         await AuthService.Logout();
-        NavigationManager.NavigateTo("/");
+        NavigationManager.NavigateTo("/login");
     }
 }

@@ -1,21 +1,17 @@
-﻿using System;
-using System.Security.Claims;
-using System.Threading.Tasks;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.IdentityModel.Tokens.Jwt;
-using Microsoft.AspNetCore.Http;
-using Microsoft.JSInterop;
 
 namespace ManaStorm.Services
 {
     public class CustomAuthStateProvider : AuthenticationStateProvider
     {
-        private readonly IManaStormLocalStorageService _localStorage;
+        private readonly ILocalStorageService _localStorage;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
         private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
-        public CustomAuthStateProvider(IManaStormLocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
+        public CustomAuthStateProvider(ILocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
         {
             _localStorage = localStorage;
             _httpContextAccessor = httpContextAccessor;
@@ -25,10 +21,8 @@ namespace ManaStorm.Services
         {
             try
             {
-                // First check if we have a user identity from cookie auth
                 if (_httpContextAccessor.HttpContext != null)
                 {
-                    // Check if the user is authenticated via cookies
                     var user = _httpContextAccessor.HttpContext.User;
                     if (user.Identity != null && user.Identity.IsAuthenticated)
                     {
@@ -36,7 +30,6 @@ namespace ManaStorm.Services
                     }
                 }
 
-                // Fall back to checking local storage token
                 var token = await _localStorage.GetItemAsStringAsync("authToken");
                 var identity = new ClaimsIdentity();
 
@@ -44,26 +37,22 @@ namespace ManaStorm.Services
                 {
                     try
                     {
-                        // Validate token expiration
                         var expiration = await _localStorage.GetItemAsStringAsync("authTokenExpiration");
                         if (!string.IsNullOrEmpty(expiration) &&
                             DateTime.TryParse(expiration, out DateTime expirationDate) &&
                             expirationDate > DateTime.Now)
                         {
-                            // Add claims from token
                             var tokenData = _tokenHandler.ReadJwtToken(token);
                             identity = new ClaimsIdentity(tokenData.Claims, "jwt");
                         }
                         else
                         {
-                            // Token expired, clear it
                             await _localStorage.RemoveItemAsync("authToken");
                             await _localStorage.RemoveItemAsync("authTokenExpiration");
                         }
                     }
                     catch
                     {
-                        // Invalid token
                         await _localStorage.RemoveItemAsync("authToken");
                         await _localStorage.RemoveItemAsync("authTokenExpiration");
                     }
@@ -74,7 +63,6 @@ namespace ManaStorm.Services
             }
             catch (InvalidOperationException)
             {
-                // Return anonymous state when JS interop is not available (static rendering)
                 return _anonymousState;
             }
         }

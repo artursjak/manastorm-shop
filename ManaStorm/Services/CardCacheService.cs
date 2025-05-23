@@ -1,10 +1,7 @@
 ﻿using ManaStorm.Data;
-using ManaStorm.Models;
 using ManaStorm.ModelsDTO;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace ManaStorm.Services;
 
@@ -46,7 +43,6 @@ public class CardCacheService
                             .Select(ct => ct.Type.Name.Trim())
                             .OrderBy(name => name)
                             .ToList(),
-                        //Type = string.Join(", ", c.CardTypes.Select(ct => ct.Type.Name.Trim())),
                         OriginalImageUrl = c.OriginalImageUrl,
                         Color = string.Join("", c.CardColors.Select(cc => cc.Color.Name)),
                         RarityCode = c.RarityCode,
@@ -64,13 +60,4 @@ public class CardCacheService
         return cachedCards;
     }
     
-    
-
-
-    public async Task RefreshCacheAsync()
-    {
-        _memoryCache.Remove(CacheKey);
-        await GetAllCardsAsync();
-        _logger.LogInformation("Card cache refreshed.");
-    }
 }

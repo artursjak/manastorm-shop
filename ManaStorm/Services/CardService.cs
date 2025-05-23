@@ -1,39 +1,9 @@
 ﻿using ManaStorm.Data;
 using ManaStorm.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using ManaStorm.ModelsDTO;
 
-namespace ManaStorm.Services
-{
-    public interface ICardService
-    {
-        Task<Card> GetCardByIdAsync(long cardId);
-        Task<CardSearchResultDTO> GetCardsAsync(
-            int pageSize,
-            int pageNumber,
-            string searchText,
-            string cardType,
-            string rarity,
-            bool isWhite,
-            bool isBlue,
-            bool isBlack,
-            bool isRed,
-            bool isGreen,
-            bool isColorless,
-            int minManaValue,
-            int maxManaValue,
-            int minPower,
-            int maxPower,
-            int minToughness,
-            int maxToughness);
-        Task<List<string>> GetCardRaritiesAsync();
-        Task<List<string>> GetCardTypesAsync();
-    }
-
+namespace ManaStorm.Services;
     public class CardService : ICardService
     {
         private readonly MyDbContext _dbContext;
@@ -91,7 +61,7 @@ namespace ManaStorm.Services
                 bool passesMaxFilter = maxManaValue <= 0 || manaCost <= maxManaValue;
                 return passesMinFilter && passesMaxFilter;
             });
-            // Calculate total pages
+            
             int totalCards = filteredCards.Count();
             Console.WriteLine($"Total cards: {totalCards} cards.");
             int totalPages = (int)Math.Ceiling((double)totalCards / pageSize);
@@ -119,8 +89,6 @@ namespace ManaStorm.Services
                 TotalPages = totalPages
             };
         }
-    
-
 
         public async Task<Card> GetCardByIdAsync(long cardId)
         {
@@ -136,8 +104,7 @@ namespace ManaStorm.Services
             {
                 throw new KeyNotFoundException($"Card with ID {cardId} not found.");
             }
-
-
+            
             var cardDetails = new Card
             {
                 Id = card.Id,
@@ -171,5 +138,4 @@ namespace ManaStorm.Services
                 .Distinct()
                 .ToListAsync();
 
-}
 }
