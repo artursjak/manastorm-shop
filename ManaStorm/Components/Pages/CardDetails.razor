@@ -78,8 +78,49 @@
     }
     private async Task AddToCart()
     {
-        await CartService.AddToCartAsync((int)Card.Id);
-        NavigationManager.NavigateTo("/cart");
-        ;
+        if (Card != null)
+        {
+            var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
+            
+            int manaValue = ParseManaValue(Card.ManaCost);
+            
+            int power = int.TryParse(Card.Power, out int p) ? p : 0;
+            int toughness = int.TryParse(Card.Toughness, out int t) ? t : 0;
+
+            var cartItem = new CartItemDTO
+            {
+                CardId = Card.Id,
+                CardName = Card.Name,
+                OriginalImageUrl = Card.OriginalImageUrl,
+                Colors = colors,
+                TypeLine = Card.Type,
+                Rarity = Card.RarityCode,
+                ManaValue = manaValue,
+                Power = power,
+                Toughness = toughness
+            };
+
+            await CartService.AddToCartAsync(cartItem);
+            NavigationManager.NavigateTo("/cart");
+        }
+    }
+    
+    private int ParseManaValue(string manaCost)
+    {
+        if (string.IsNullOrEmpty(manaCost))
+            return 0;
+        
+        int total = 0;
+        var parts = manaCost.Split(new[] { '{', '}' }, StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var part in parts)
+        {
+            if (int.TryParse(part, out int value))
+                total += value;
+            else if (!string.IsNullOrWhiteSpace(part))
+                total += 1; 
+        }
+
+        return total;
     }
 }
