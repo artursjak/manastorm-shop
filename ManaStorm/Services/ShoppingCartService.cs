@@ -9,6 +9,7 @@ namespace ManaStorm.Services
         private const string CART_STORAGE_KEY = "manastorm-cart";
         private readonly ILocalStorageService _localStorageService;
         private List<CartItemDTO> _cartItems = new();
+        private bool _isInitialized = false;
 
         public event Action OnCartUpdated;
 
@@ -19,9 +20,10 @@ namespace ManaStorm.Services
 
         public async Task<List<CartItemDTO>> GetCartItemsAsync()
         {
-            if (_cartItems.Count == 0)
+            if (!_isInitialized)
             {
                 await LoadCartFromLocalStorageAsync();
+                _isInitialized = true;
             }
 
             return _cartItems;
@@ -29,9 +31,19 @@ namespace ManaStorm.Services
 
         public async Task AddToCartAsync(CartItemDTO item)
         {
-            _cartItems.Add(item);
-            await SaveCartToLocalStorageAsync();
-            OnCartUpdated?.Invoke();
+            if (!_isInitialized)
+            {
+                await LoadCartFromLocalStorageAsync();
+                _isInitialized = true;
+            }
+            
+            var existingItem = _cartItems.FirstOrDefault(i => i.CardId == item.CardId);
+            if (existingItem == null)
+            {
+                _cartItems.Add(item);
+                await SaveCartToLocalStorageAsync();
+                OnCartUpdated?.Invoke();
+            }
         }
 
         public async Task RemoveFromCartAsync(long cardId)
@@ -64,11 +76,11 @@ namespace ManaStorm.Services
                 filters.IsRed || filters.IsGreen || filters.IsColorless)
             {
                 filteredItems = filteredItems.Where(item =>
-                    (filters.IsWhite && item.Colors != null && item.Colors.Contains("W")) ||
-                    (filters.IsBlue && item.Colors != null && item.Colors.Contains("U")) ||
-                    (filters.IsBlack && item.Colors != null && item.Colors.Contains("B")) ||
-                    (filters.IsRed && item.Colors != null && item.Colors.Contains("R")) ||
-                    (filters.IsGreen && item.Colors != null && item.Colors.Contains("G")) ||
+                    (filters.IsWhite && item.Colors?.Contains("W") == true) ||
+                    (filters.IsBlue && item.Colors?.Contains("U") == true) ||
+                    (filters.IsBlack && item.Colors?.Contains("B") == true) ||
+                    (filters.IsRed && item.Colors?.Contains("R") == true) ||
+                    (filters.IsGreen && item.Colors?.Contains("G") == true) ||
                     (filters.IsColorless && (item.Colors == null || item.Colors.Length == 0))
                 ).ToList();
             }
@@ -152,11 +164,16 @@ namespace ManaStorm.Services
 
                 if (!string.IsNullOrEmpty(cartJson))
                 {
-                    _cartItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson,
-                        new JsonSerializerOptions
-                        {
-                            PropertyNameCaseInsensitive = true
-                        }) ?? new List<CartItemDTO>();
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    };
+            
+                    var deserializedItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, options);
+                    if (deserializedItems != null)
+                    {
+                        _cartItems = deserializedItems;
+                    }
                 }
             }
             catch (Exception ex)
