@@ -10,14 +10,14 @@ namespace ManaStorm.Services
         private readonly ILocalStorageService _localStorageService;
         private List<CartItemDTO> _cartItems = new();
         private bool _isInitialized = false;
-
+        
         public event Action OnCartUpdated;
 
         public ShoppingCartService(ILocalStorageService localStorageService)
         {
             _localStorageService = localStorageService;
         }
-
+        
         public async Task<List<CartItemDTO>> GetCartItemsAsync()
         {
             if (!_isInitialized)
@@ -25,24 +25,42 @@ namespace ManaStorm.Services
                 await LoadCartFromLocalStorageAsync();
                 _isInitialized = true;
             }
-
             return _cartItems;
         }
 
         public async Task AddToCartAsync(CartItemDTO item)
         {
-            if (!_isInitialized)
-            {
-                await LoadCartFromLocalStorageAsync();
-                _isInitialized = true;
-            }
-            
+            await LoadCartFromLocalStorageAsync(); 
+    
             var existingItem = _cartItems.FirstOrDefault(i => i.CardId == item.CardId);
             if (existingItem == null)
             {
                 _cartItems.Add(item);
                 await SaveCartToLocalStorageAsync();
-                OnCartUpdated?.Invoke();
+            }
+            
+            OnCartUpdated?.Invoke();
+        }
+
+        private async Task LoadCartFromLocalStorageAsync()
+        {
+            try
+            {
+                var cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
+                if (!string.IsNullOrEmpty(cartJson))
+                {
+                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    var loadedItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, options);
+                    if (loadedItems != null)
+                    {
+                        _cartItems = loadedItems;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading cart: {ex.Message}");
+                _cartItems = new List<CartItemDTO>();
             }
         }
 
@@ -155,33 +173,7 @@ namespace ManaStorm.Services
                 _ => colorCode
             };
         }
-
-        private async Task LoadCartFromLocalStorageAsync()
-        {
-            try
-            {
-                var cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
-
-                if (!string.IsNullOrEmpty(cartJson))
-                {
-                    var options = new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    };
-            
-                    var deserializedItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, options);
-                    if (deserializedItems != null)
-                    {
-                        _cartItems = deserializedItems;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error loading cart items: {ex.Message}");
-                _cartItems = new List<CartItemDTO>();
-            }
-        }
+    
 
         private async Task SaveCartToLocalStorageAsync()
         {

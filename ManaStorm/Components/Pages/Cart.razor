@@ -210,17 +210,16 @@
         isLoaded = true;
     }
 
-    public void Dispose()
+    private async void HandleCartUpdated()
     {
-        ShoppingCartService.OnCartUpdated -= HandleCartUpdated;
+        Console.WriteLine("Cart updated event received");
+        await InvokeAsync(async () => 
+        {
+            cartItems = await ShoppingCartService.GetCartItemsAsync();
+            ApplyFiltersInternal();
+            StateHasChanged();
+        });
     }
-
-    private void HandleCartUpdated()
-    {
-        ApplyFiltersInternal();
-        StateHasChanged();
-    }
-
     private async Task LoadCartAsync()
     {
         cartItems = await ShoppingCartService.GetCartItemsAsync();
