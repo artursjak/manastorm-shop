@@ -80,7 +80,7 @@
     {
         if (Card != null)
         {
-            var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
+            //var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
             
             int manaValue = ParseManaValue(Card.ManaCost);
             
@@ -92,7 +92,7 @@
                 CardId = Card.Id,
                 CardName = Card.Name,
                 OriginalImageUrl = Card.OriginalImageUrl,
-                Colors = colors,
+                //Colors = colors,
                 TypeLine = Card.Type,
                 Rarity = Card.RarityCode,
                 ManaValue = manaValue,
