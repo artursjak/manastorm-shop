@@ -54,13 +54,71 @@ namespace ManaStorm.Services;
                     (!isRed || c.Color.Contains("Red")) &&
                     (!isGreen || c.Color.Contains("Green")) &&
                     (!isColorless || c.Color.Contains("Colorless")))
-                .Where(c => {
-                if (!int.TryParse(c.ManaCost, out int manaCost))
-                    manaCost = 0;
-                bool passesMinFilter = minManaValue <= 0 || manaCost >= minManaValue;
-                bool passesMaxFilter = maxManaValue <= 0 || manaCost <= maxManaValue;
-                return passesMinFilter && passesMaxFilter;
-            });
+                .Where(c =>
+                {
+                    if (!int.TryParse(c.ManaCost, out int manaCost))
+                        manaCost = 0;
+                    bool passesMinFilter = minManaValue <= 0 || manaCost >= minManaValue;
+                    bool passesMaxFilter = maxManaValue <= 0 || manaCost <= maxManaValue;
+                    return passesMinFilter && passesMaxFilter;
+                })
+                .Where(c =>
+                {
+                    // Only apply filter if min/max values are set (greater than 0)
+                    bool passesPowerFilter = true;
+                    if (minPower > 0 || maxPower > 0)
+                    {
+                        // Handle null power as 0
+                        if (c.Power == null)
+                        {
+                            // For null power, use 0 for comparison
+                            passesPowerFilter = (minPower <= 0 || 0 >= minPower) && 
+                                               (maxPower <= 0 || 0 <= maxPower);
+                        }
+                        else if (int.TryParse(c.Power, out int powerValue))
+                        {
+                            // Apply minimum filter if specified
+                            if (minPower > 0)
+                                passesPowerFilter = powerValue >= minPower;
+
+                            // Apply maximum filter if specified and still passing minimum filter
+                            if (passesPowerFilter && maxPower > 0)
+                                passesPowerFilter = powerValue <= maxPower;
+                        }
+                        else
+                        {
+                            // If power can't be parsed as a number (like "*" or "X"), exclude card when filtering
+                            passesPowerFilter = false;
+                        }
+                    }
+
+                    // Same logic for toughness
+                    bool passesToughnessFilter = true;
+                    if (minToughness > 0 || maxToughness > 0)
+                    {
+                        // Handle null toughness as 0
+                        if (c.Toughness == null)
+                        {
+                            // For null toughness, use 0 for comparison
+                            passesToughnessFilter = (minToughness <= 0 || 0 >= minToughness) && 
+                                                   (maxToughness <= 0 || 0 <= maxToughness);
+                        }
+                        else if (int.TryParse(c.Toughness, out int toughnessValue))
+                        {
+                            if (minToughness > 0)
+                                passesToughnessFilter = toughnessValue >= minToughness;
+
+                            if (passesToughnessFilter && maxToughness > 0)
+                                passesToughnessFilter = toughnessValue <= maxToughness;
+                        }
+                        else
+                        {
+                            passesToughnessFilter = false;
+                        }
+                    }
+
+                    return passesPowerFilter && passesToughnessFilter;
+                });
             
             int totalCards = filteredCards.Count();
             Console.WriteLine($"Total cards: {totalCards} cards.");
@@ -86,11 +144,12 @@ namespace ManaStorm.Services;
             return new CardSearchResultDTO
             {
                 Cards = paginatedCards,
-                TotalPages = totalPages
+                TotalPages = totalPages,
+                TotalCards = totalCards
             };
         }
 
-        public async Task<Card> GetCardByIdAsync(long cardId)
+        public async Task<CardDTO> GetCardByIdAsync(long cardId)
         {
             var card = await _dbContext.Cards
                 .Include(c => c.CardColors)
@@ -105,7 +164,7 @@ namespace ManaStorm.Services;
                 throw new KeyNotFoundException($"Card with ID {cardId} not found.");
             }
             
-            var cardDetails = new Card
+            var cardDetails = new CardDTO
             {
                 Id = card.Id,
                 Name = card.Name,
@@ -116,7 +175,7 @@ namespace ManaStorm.Services;
                 Toughness = card.Toughness,
                 Text = card.Text,
                 OriginalImageUrl = card.OriginalImageUrl,
-                CardColors = card.CardColors
+                Color = string.Join(", ", card.CardColors.Select(cc => cc.Color.Name)),
             };
 
             return cardDetails;

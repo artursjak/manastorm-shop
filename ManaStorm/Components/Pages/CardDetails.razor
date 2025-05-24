@@ -24,7 +24,7 @@
                 <h3>@Card.Name</h3>
                 <p>Type: <span>@Card.Type</span></p>
                 <p>Rarity: <span>@Card.RarityCode</span></p>
-                <p>Color: <span>@string.Join(", ", Card.CardColors.Select(cc => cc.Color.Name))</span></p>
+                <p>Color: <span>@Card.Color</span></p>
                 <p>Mana Value: <span>@Card.ManaCost</span></p>
                 @if (!string.IsNullOrEmpty(Card.Power))
                 {
@@ -53,7 +53,7 @@
     [Parameter]
     public long CardId { get; set; }
 
-    private Card Card { get; set; }
+    private CardDTO Card { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -80,7 +80,7 @@
     {
         if (Card != null)
         {
-            var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
+            //var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
             
             int manaValue = ParseManaValue(Card.ManaCost);
             
@@ -92,7 +92,7 @@
                 CardId = Card.Id,
                 CardName = Card.Name,
                 OriginalImageUrl = Card.OriginalImageUrl,
-                Colors = colors,
+                //Colors = colors,
                 TypeLine = Card.Type,
                 Rarity = Card.RarityCode,
                 ManaValue = manaValue,
