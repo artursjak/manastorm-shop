@@ -85,6 +85,11 @@ namespace ManaStorm.Services
     {
         filtered = filtered.Where(i => i.TypeLine?.Contains(filter.SelectedCardType, StringComparison.OrdinalIgnoreCase) == true).ToList();
     }
+    
+    if (!string.IsNullOrEmpty(filter.Artist))
+    {
+        filtered = filtered.Where(i => string.Equals(i.Artist, filter.Artist, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
 
     if (!string.IsNullOrEmpty(filter.SelectedRarity))
     {

@@ -21,7 +21,9 @@ public interface ICardService
         int minPower,
         int maxPower,
         int minToughness,
-        int maxToughness);
+        int maxToughness,
+        string artist);
     Task<List<string>> GetCardRaritiesAsync();
     Task<List<string>> GetCardTypesAsync();
+    Task<List<string>> GetCardArtistsAsync();
 }

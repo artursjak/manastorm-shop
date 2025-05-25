@@ -32,7 +32,8 @@ namespace ManaStorm.Services;
             int minPower,
             int maxPower,
             int minToughness,
-            int maxToughness)
+            int maxToughness,
+            string artist)
         {
             List<CardDTO> allCards = await _cardCacheService.GetAllCardsAsync();
             Console.WriteLine($"All cards loaded from cache: {allCards.Count} cards.");
@@ -72,8 +73,8 @@ namespace ManaStorm.Services;
                         if (c.Power == null)
                         {
                             // For null power, use 0 for comparison
-                            passesPowerFilter = (minPower <= 0 || 0 >= minPower) && 
-                                               (maxPower <= 0 || 0 <= maxPower);
+                            passesPowerFilter = (minPower <= 0 || 0 >= minPower) &&
+                                                (maxPower <= 0 || 0 <= maxPower);
                         }
                         else if (int.TryParse(c.Power, out int powerValue))
                         {
@@ -100,8 +101,8 @@ namespace ManaStorm.Services;
                         if (c.Toughness == null)
                         {
                             // For null toughness, use 0 for comparison
-                            passesToughnessFilter = (minToughness <= 0 || 0 >= minToughness) && 
-                                                   (maxToughness <= 0 || 0 <= maxToughness);
+                            passesToughnessFilter = (minToughness <= 0 || 0 >= minToughness) &&
+                                                    (maxToughness <= 0 || 0 <= maxToughness);
                         }
                         else if (int.TryParse(c.Toughness, out int toughnessValue))
                         {
@@ -118,7 +119,9 @@ namespace ManaStorm.Services;
                     }
 
                     return passesPowerFilter && passesToughnessFilter;
-                });
+                })
+                .Where(c => string.IsNullOrEmpty(artist) ||
+                            (c.Artist != null && c.Artist.Equals(artist, StringComparison.OrdinalIgnoreCase)));
             
             int totalCards = filteredCards.Count();
             Console.WriteLine($"Total cards: {totalCards} cards.");
@@ -137,7 +140,8 @@ namespace ManaStorm.Services;
                     Toughness = c.Toughness,
                     OriginalImageUrl = c.OriginalImageUrl,
                     Text = c.Text,
-                    TypeList = c.TypeList
+                    TypeList = c.TypeList,
+                    Artist = c.Artist
                 })
                 .ToList();
 
@@ -157,7 +161,9 @@ namespace ManaStorm.Services;
                 .Include(c => c.CardTypes)
                 .ThenInclude(ct => ct.Type)
                 .Include(c => c.RarityCodeNavigation)
+                .Include(c => c.Artist)
                 .FirstOrDefaultAsync(c => c.Id == cardId);
+                
 
             if (card == null)
             {
@@ -176,6 +182,7 @@ namespace ManaStorm.Services;
                 Text = card.Text,
                 OriginalImageUrl = card.OriginalImageUrl,
                 Color = string.Join(", ", card.CardColors.Select(cc => cc.Color.Name)),
+                Artist = card.Artist.FullName
             };
 
             return cardDetails;
@@ -196,6 +203,17 @@ namespace ManaStorm.Services;
                 .Select(t => t.Name.Trim()) // Add Trim() here
                 .Distinct()
                 .ToListAsync();
+        
+        public async Task<List<string>> GetCardArtistsAsync()
+        {
+            List<CardDTO> allCards = await _cardCacheService.GetAllCardsAsync();
+            return allCards
+                .Select(c => c.Artist)
+                .Where(artist => !string.IsNullOrEmpty(artist))
+                .Distinct()
+                .OrderBy(artist => artist)
+                .ToList();
+        }
         
 
 }
