@@ -194,7 +194,7 @@
             </main>
         </div>
         
-        @if (showPurchaseComplete)
+        @if (_showPurchaseComplete)
         {
             <div class="purchase-overlay">
                 <div class="purchase-complete">
@@ -215,7 +215,7 @@
     private bool _isLoaded = false;
     private List<string> Rarities { get; set; } = new();
     private List<string> Types { get; set; } = new();
-    private bool showPurchaseComplete = false;
+    private bool _showPurchaseComplete = false;
     
     protected override async Task OnInitializedAsync()
     {
@@ -258,7 +258,7 @@
 
     private async Task CheckoutAsync()
     {
-        isLoaded = false;
+        _isLoaded = false;
         StateHasChanged();
     
         try {
@@ -266,13 +266,13 @@
             
             await ShoppingCartService.ClearCartAsync();
             
-            cartItems.Clear();
-            filteredCartItems.Clear();
+            _cartItems.Clear();
+            _filteredCartItems.Clear();
             
-            showPurchaseComplete = true;
+            _showPurchaseComplete = true;
         }
         finally {
-            isLoaded = true;
+            _isLoaded = true;
             StateHasChanged();
         }
     }
