@@ -11,4 +11,5 @@ public class CartItemDTO
     public int ManaValue { get; set; }
     public int Power { get; set; }
     public int Toughness { get; set; }
+    public string Artist { get; init; }
 }

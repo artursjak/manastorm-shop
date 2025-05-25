@@ -6,6 +6,8 @@ public class CardFilter : IValidatableObject
     [StringLength(100, ErrorMessage = "Search text cannot exceed 100 characters.")]
     public string SearchText { get; set; } = "";
     
+    public string Artist { get; set; } = string.Empty;
+    
     public bool IsWhite { get; set; }
     public bool IsBlue { get; set; }
     public bool IsBlack { get; set; }

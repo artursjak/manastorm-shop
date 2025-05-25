@@ -26,6 +26,7 @@
                 <p>Rarity: <span>@_card.RarityCode</span></p>
                 <p>Color: <span>@_card.Color</span></p>
                 <p>Mana Value: <span>@_card.ManaCost</span></p>
+                <p>Artist: <span>@_card.Artist</span></p>
                 @if (!string.IsNullOrEmpty(_card.Power))
                 {
                     <p>Power: <span>@_card.Power</span></p>
@@ -92,7 +93,8 @@
                 Rarity = _card.RarityCode, 
                 ManaValue = manaValue,
                 Power = power,
-                Toughness = toughness
+                Toughness = toughness,
+                Artist = _card.Artist,
             };
             await CartService.AddToCartAsync(cartItem);
         }

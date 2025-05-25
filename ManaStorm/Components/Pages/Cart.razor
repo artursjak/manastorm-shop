@@ -30,7 +30,7 @@
 
                     <div class="search-box">
                         <InputText @bind-Value="Filter.SearchText"
-                                   placeholder="Search cards..."
+                                   placeholder="Search cards by name ..."
                                    class="search-input" />
                         <ValidationMessage For="@(() => Filter.SearchText)" class="validation-message" />
                     </div>
@@ -87,6 +87,18 @@
                         </InputSelect>
                         <ValidationMessage For="@(() => Filter.SelectedRarity)" class="validation-message" />
                     </div>
+
+                    <div class="filter-group">
+                        <label for="filter-artist">Artist</label>
+                        <InputSelect @bind-Value="Filter.Artist" id="filter-artist">
+                            <option value="">All Artists</option>
+                            @foreach (string artist in Artists)
+                            {
+                                <option value="@artist">@artist</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    
                     <details class="advanced-filters">
                         <summary>Advanced Filters</summary>
                         <div>
@@ -167,11 +179,15 @@
                                         }
                                         else
                                         {
-                                            <span>Color: Colorless</span>
+                                            <span>Color:</span>
                                         }
                                         <span>Type: @item.TypeLine</span>
                                         <span>Rarity: @ShoppingCartService.GetRarityName(item.Rarity)</span>
+                                        <span>Artist: @item.Artist</span>
                                         <span>Mana Value: @item.ManaValue</span>
+                                        <span>Power: @item.Power</span>
+                                        <span>Toughness: @item.Toughness</span>
+                                        
                                     </div>
                                 </div>
                                 <button @onclick="() => RemoveFromCart(item.CardId)" class="remove-btn" aria-label="Remove @item.CardName from cart">×</button>
@@ -214,6 +230,7 @@
     private const string CartFilterStorageKey = "manastorm-cart-cardfilter";
     private bool _isLoaded = false;
     private List<string> Rarities { get; set; } = new();
+    private List<string> Artists { get; set; } = new();
     private List<string> Types { get; set; } = new();
     private bool _showPurchaseComplete = false;
     
@@ -223,6 +240,7 @@
         
         await InitializeRaritiesAsync();
         Types = await CardService.GetCardTypesAsync();
+        Artists = await CardService.GetCardArtistsAsync();
 
         await LoadCartAsync();
         await LoadSavedFiltersAsync();

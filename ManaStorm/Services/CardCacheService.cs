@@ -49,7 +49,8 @@ public class CardCacheService
                         ManaCost = c.ConvertedManaCost.ToString(),
                         Power = c.Power,
                         Toughness = c.Toughness,
-                        Text = c.Text
+                        Text = c.Text,
+                        Artist = c.Artist.FullName
                     })
                     .ToListAsync();
             }
