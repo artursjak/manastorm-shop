@@ -89,7 +89,7 @@
             isProcessing = true;
             errorMessage = string.Empty;
 
-            var result = await AuthService.Register(
+            AuthResult result = await AuthService.Register(
                 registerModel.Username,
                 registerModel.Email,
                 registerModel.Password);

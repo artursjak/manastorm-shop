@@ -45,7 +45,7 @@
                     <h4>Card Type</h4>
                     <InputSelect @bind-Value="FilterModel.SelectedCardType" @onchange="ApplyFilters" class="form-select">
                         <option value="">All Types</option>
-                        @foreach (var type in Types)
+                        @foreach (string type in Types)
                         {
                             <option value="@type">@type</option>
                         }
@@ -56,7 +56,7 @@
                     <h4>Rarity</h4>
                     <InputSelect @bind-Value="FilterModel.SelectedRarity" @onchange="ApplyFilters" class="form-select">
                         <option value="">All Rarities</option>
-                        @foreach (var rarity in Rarities)
+                        @foreach (string rarity in Rarities)
                         {
                             <option value="@rarity">
                                 @(RarityNames.TryGetValue(rarity, out var fullName) ? fullName : rarity)
@@ -126,7 +126,7 @@
             }
             else
             {
-                @foreach (var card in Cards)
+                @foreach (CardDTO card in Cards)
                 {
                     <div class="card-item" @onclick="() => NavigateToCardDetails(card.Id)">
                         <div class="card-image">
@@ -228,7 +228,7 @@
             IsLoading = true;
             StateHasChanged();
 
-            var result = await CardService.GetCardsAsync(
+            CardSearchResultDTO result = await CardService.GetCardsAsync(
                 pageSize: PageSize,
                 pageNumber: CurrentPage,
                 searchText: FilterModel.SearchText,

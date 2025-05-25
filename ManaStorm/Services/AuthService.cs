@@ -38,7 +38,7 @@ namespace ManaStorm.Services
         public async Task<AuthResult> Login(string username, string password)
         {
             // Check database for user with matching username
-            var user = await _dbContext.Users
+            User? user = await _dbContext.Users
                 .FirstOrDefaultAsync(u => u.Username == username);
 
             if (user != null)
@@ -75,8 +75,8 @@ namespace ManaStorm.Services
             // Fallback to hardcoded admin account for development
             if (username == "admin" && password == "password")
             {
-                var adminUser = new UserDTO { Id = 0, Username = "admin", Email = "admin@example.com" };
-                var token = GenerateJwtToken(adminUser);
+                UserDTO adminUser = new UserDTO { Id = 0, Username = "admin", Email = "admin@example.com" };
+                string token = GenerateJwtToken(adminUser);
                 
                 return new AuthResult
                 {
@@ -96,7 +96,7 @@ namespace ManaStorm.Services
         public async Task<AuthResult> Register(string username, string email, string password)
         {
             // Check if user already exists
-            var existingUser = await _dbContext.Users.AnyAsync(u => 
+            bool existingUser = await _dbContext.Users.AnyAsync(u => 
                 u.Username == username || u.Email == email);
 
             if (existingUser)
@@ -109,7 +109,7 @@ namespace ManaStorm.Services
             }
 
             // Create new user
-            var newUser = new User
+            User newUser = new User
             {
                 Username = username,
                 Email = email,
@@ -153,10 +153,10 @@ namespace ManaStorm.Services
 
         private string GenerateJwtToken(UserDTO user)
         {
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? "defaultSecretKey12345678901234567890"));
-            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+            SymmetricSecurityKey securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? "defaultSecretKey12345678901234567890"));
+            SigningCredentials credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var claims = new[]
+            Claim[] claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
@@ -164,7 +164,7 @@ namespace ManaStorm.Services
                 new Claim(ClaimTypes.Name, user.Username)
             };
 
-            var token = new JwtSecurityToken(
+            JwtSecurityToken token = new JwtSecurityToken(
                 issuer: _configuration["Jwt:Issuer"] ?? "defaultIssuer",
                 audience: _configuration["Jwt:Audience"] ?? "defaultAudience",
                 claims: claims,

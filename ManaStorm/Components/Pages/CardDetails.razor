@@ -82,7 +82,7 @@
             int power = int.TryParse(Card.Power, out int p) ? p : 0;
             int toughness = int.TryParse(Card.Toughness, out int t) ? t : 0;
 
-            var cartItem = new CartItemDTO
+            CartItemDTO cartItem = new CartItemDTO
             {
                 CardId = Card.Id,
                 CardName = Card.Name,
@@ -104,9 +104,9 @@
             return 0;
         
         int total = 0;
-        var parts = manaCost.Split(new[] { '{', '}' }, StringSplitOptions.RemoveEmptyEntries);
+        string[] parts = manaCost.Split(new[] { '{', '}' }, StringSplitOptions.RemoveEmptyEntries);
 
-        foreach (var part in parts)
+        foreach (string part in parts)
         {
             if (int.TryParse(part, out int value))
                 total += value;

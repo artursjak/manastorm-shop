@@ -192,14 +192,14 @@
     {
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-            var userClaims = authState.User;
+            AuthenticationState authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            ClaimsPrincipal userClaims = authState.User;
 
             isAuthenticated = userClaims.Identity?.IsAuthenticated ?? false;
 
             if (isAuthenticated)
             {
-                var userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier) ?? userClaims.FindFirst("sub");
+                Claim? userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier) ?? userClaims.FindFirst("sub");
                 if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
                 {
                     User? userEntity = await DbContext.Users.FindAsync(userId);
@@ -216,7 +216,7 @@
                 }
                 else
                 {
-                    var username = userClaims.FindFirst(ClaimTypes.Name)?.Value;
+                    string? username = userClaims.FindFirst(ClaimTypes.Name)?.Value;
                     if (username == "admin")
                     {
                         user = new UserDTO

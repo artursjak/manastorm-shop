@@ -77,7 +77,7 @@
             isProcessing = true;
             errorMessage = string.Empty;
 
-            var result = await AuthService.Login(loginModel.Username, loginModel.Password);
+            AuthResult result = await AuthService.Login(loginModel.Username, loginModel.Password);
 
             if (result.Success)
             {

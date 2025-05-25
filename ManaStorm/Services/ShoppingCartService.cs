@@ -27,7 +27,7 @@ namespace ManaStorm.Services
         {
             await LoadCartFromLocalStorageAsync(); 
     
-            var existingItem = _cartItems.FirstOrDefault(i => i.CardId == item.CardId);
+            CartItemDTO? existingItem = _cartItems.FirstOrDefault(i => i.CardId == item.CardId);
             if (existingItem == null)
             {
                 _cartItems.Add(item);
@@ -41,11 +41,11 @@ namespace ManaStorm.Services
         {
             try
             {
-                var cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
+                string cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
                 if (!string.IsNullOrEmpty(cartJson))
                 {
-                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    var loadedItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, options);
+                    JsonSerializerOptions options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    List<CartItemDTO> loadedItems = JsonSerializer.Deserialize<List<CartItemDTO>>(cartJson, options);
                     if (loadedItems != null)
                     {
                         _cartItems = loadedItems;
@@ -74,7 +74,7 @@ namespace ManaStorm.Services
         }
         public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filter)
 {
-    var filtered = items.ToList();
+    List<CartItemDTO> filtered = items.ToList();
 
     if (!string.IsNullOrEmpty(filter.SearchText))
     {
@@ -101,12 +101,12 @@ namespace ManaStorm.Services
     if (filter.IsWhite || filter.IsBlue || filter.IsBlack || filter.IsRed || filter.IsGreen || filter.IsColorless)
     {
         filtered = filtered.Where(i =>
-        (!filter.IsWhite || i.Colors.Contains("White")) &&
-        (!filter.IsBlue || i.Colors.Contains("Blue")) &&
-        (!filter.IsBlack || i.Colors.Contains("Black")) &&
-        (!filter.IsRed || i.Colors.Contains("Red")) &&
-        (!filter.IsGreen || i.Colors.Contains("Green")) &&
-        (!filter.IsColorless || i.Colors.Contains("Colorless"))
+            (!filter.IsWhite || (i.Colors != null && i.Colors.Contains("White"))) &&
+            (!filter.IsBlue || (i.Colors != null && i.Colors.Contains("Blue"))) &&
+            (!filter.IsBlack || (i.Colors != null && i.Colors.Contains("Black"))) &&
+            (!filter.IsRed || (i.Colors != null && i.Colors.Contains("Red"))) &&
+            (!filter.IsGreen || (i.Colors != null && i.Colors.Contains("Green"))) &&
+            (!filter.IsColorless || (i.Colors != null && i.Colors.Contains("Colorless")))
         ).ToList();
     }
 
@@ -174,7 +174,7 @@ namespace ManaStorm.Services
         {
             try
             {
-                var cartJson = JsonSerializer.Serialize(_cartItems);
+                string cartJson = JsonSerializer.Serialize(_cartItems);
                 await _localStorageService.SetItemAsStringAsync(CART_STORAGE_KEY, cartJson);
             }
             catch (Exception ex)

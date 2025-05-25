@@ -69,7 +69,7 @@
                         <label for="filter-cardType">Card Type</label>
                         <InputSelect @bind-Value="FilterModel.SelectedCardType" id="filter-cardType">
                             <option value="">Any</option>
-                            @foreach (var cardType in Types)
+                            @foreach (string cardType in Types)
                             {
                                 <option value="@cardType">@cardType</option>
                             }
@@ -80,7 +80,7 @@
                         <label for="filter-rarity">Rarity</label>
                         <InputSelect @bind-Value="FilterModel.SelectedRarity" id="filter-rarity">
                             <option value="">Any</option>
-                            @foreach (var rarity in Rarities)
+                            @foreach (string rarity in Rarities)
                             {
                                 <option value="@rarity">@ShoppingCartService.GetRarityName(rarity)</option>
                             }
@@ -152,7 +152,7 @@
                 else
                 {
                     <div class="cart-items">
-                        @foreach (var item in filteredCartItems)
+                        @foreach (CartItemDTO item in filteredCartItems)
                         {
                             <div class="cart-item">
                                 <div class="item-image">
