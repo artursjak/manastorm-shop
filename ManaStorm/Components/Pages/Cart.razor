@@ -32,6 +32,7 @@
                         <InputText @bind-Value="FilterModel.SearchText"
                                    placeholder="Search cards..."
                                    class="search-input" />
+                        <ValidationMessage For="@(() => FilterModel.SearchText)" class="validation-message" />
                     </div>
 
                     <div class="filter-group">
@@ -73,6 +74,7 @@
                                 <option value="@cardType">@cardType</option>
                             }
                         </InputSelect>
+                        <ValidationMessage For="@(() => FilterModel.SelectedCardType)" class="validation-message" />
                     </div>
                     <div class="filter-group">
                         <label for="filter-rarity">Rarity</label>
@@ -83,6 +85,7 @@
                                 <option value="@rarity">@ShoppingCartService.GetRarityName(rarity)</option>
                             }
                         </InputSelect>
+                        <ValidationMessage For="@(() => FilterModel.SelectedRarity)" class="validation-message" />
                     </div>
                     <details class="advanced-filters">
                         <summary>Advanced Filters</summary>
@@ -94,6 +97,8 @@
                                     <span>to</span>
                                     <InputNumber @bind-Value="FilterModel.MaxManaValue" id="filter-max-mana" />
                                 </div>
+                                <ValidationMessage For="@(() => FilterModel.MinManaValue)" class="validation-message" />
+                                <ValidationMessage For="@(() => FilterModel.MaxManaValue)" class="validation-message" />
                             </div>
 
                             <div class="range-filter">
@@ -103,6 +108,8 @@
                                     <span>to</span>
                                     <InputNumber @bind-Value="FilterModel.MaxPower" id="filter-max-power" />
                                 </div>
+                                <ValidationMessage For="@(() => FilterModel.MinPower)" class="validation-message" />
+                                <ValidationMessage For="@(() => FilterModel.MaxPower)" class="validation-message" />
                             </div>
 
                             <div class="range-filter">
@@ -112,6 +119,8 @@
                                     <span>to</span>
                                     <InputNumber @bind-Value="FilterModel.MaxToughness" id="filter-max-toughness" />
                                 </div>
+                                <ValidationMessage For="@(() => FilterModel.MinToughness)" class="validation-message" />
+                                <ValidationMessage For="@(() => FilterModel.MaxToughness)" class="validation-message" />
                             </div>
                         </div>
                     </details>
