@@ -9,7 +9,7 @@ namespace ManaStorm.Services
         private readonly ILocalStorageService _localStorage;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
-        private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
+        private static readonly AuthenticationState AnonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
         public CustomAuthStateProvider(ILocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
         {
@@ -23,26 +23,26 @@ namespace ManaStorm.Services
             {
                 if (_httpContextAccessor.HttpContext != null)
                 {
-                    var user = _httpContextAccessor.HttpContext.User;
+                    ClaimsPrincipal user = _httpContextAccessor.HttpContext.User;
                     if (user.Identity != null && user.Identity.IsAuthenticated)
                     {
                         return new AuthenticationState(user);
                     }
                 }
 
-                var token = await _localStorage.GetItemAsStringAsync("authToken");
-                var identity = new ClaimsIdentity();
+                string token = await _localStorage.GetItemAsStringAsync("authToken");
+                ClaimsIdentity identity = new ClaimsIdentity();
 
                 if (!string.IsNullOrEmpty(token))
                 {
                     try
                     {
-                        var expiration = await _localStorage.GetItemAsStringAsync("authTokenExpiration");
+                        string expiration = await _localStorage.GetItemAsStringAsync("authTokenExpiration");
                         if (!string.IsNullOrEmpty(expiration) &&
                             DateTime.TryParse(expiration, out DateTime expirationDate) &&
                             expirationDate > DateTime.Now)
                         {
-                            var tokenData = _tokenHandler.ReadJwtToken(token);
+                            JwtSecurityToken tokenData = _tokenHandler.ReadJwtToken(token);
                             identity = new ClaimsIdentity(tokenData.Claims, "jwt");
                         }
                         else
@@ -58,20 +58,20 @@ namespace ManaStorm.Services
                     }
                 }
 
-                var tokenUser = new ClaimsPrincipal(identity);
+                ClaimsPrincipal tokenUser = new ClaimsPrincipal(identity);
                 return new AuthenticationState(tokenUser);
             }
             catch (InvalidOperationException)
             {
-                return _anonymousState;
+                return AnonymousState;
             }
         }
 
         public async Task NotifyUserAuthentication(string token)
         {
-            var tokenData = _tokenHandler.ReadJwtToken(token);
-            var identity = new ClaimsIdentity(tokenData.Claims, "jwt");
-            var user = new ClaimsPrincipal(identity);
+            JwtSecurityToken tokenData = _tokenHandler.ReadJwtToken(token);
+            ClaimsIdentity identity = new ClaimsIdentity(tokenData.Claims, "jwt");
+            ClaimsPrincipal user = new ClaimsPrincipal(identity);
 
             await _localStorage.SetItemAsStringAsync("authToken", token);
 
@@ -83,8 +83,8 @@ namespace ManaStorm.Services
             await _localStorage.RemoveItemAsync("authToken");
             await _localStorage.RemoveItemAsync("authTokenExpiration");
 
-            var identity = new ClaimsIdentity();
-            var user = new ClaimsPrincipal(identity);
+            ClaimsIdentity identity = new ClaimsIdentity();
+            ClaimsPrincipal user = new ClaimsPrincipal(identity);
 
             NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
         }

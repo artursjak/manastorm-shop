@@ -17,35 +17,35 @@
         <p>Explore Magic: The Gathering cards</p>
     </div>
 
-    <EditForm Model="@FilterModel" OnValidSubmit="ApplyFilters">
+    <EditForm Model="@Filter" OnValidSubmit="ApplyFilters">
         <DataAnnotationsValidator />
 
         <div class="search-section">
             <div class="search-bar">
-                <InputText @bind-Value="FilterModel.SearchText"
+                <InputText @bind-Value="Filter.SearchText"
                            placeholder="Search cards by name, type, or text..."
                            class="search-input" />
-                <ValidationMessage For="@(() => FilterModel.SearchText)" class="validation-message" />
+                <ValidationMessage For="@(() => Filter.SearchText)" class="validation-message" />
             </div>
 
             <div class="filters">
                 <div class="filter-group">
                     <h4>Card Colors</h4>
                     <div class="color-filters">
-                        <label><InputCheckbox @bind-Value="FilterModel.IsWhite" @onchange="ApplyFilters" /> White</label>
-                        <label><InputCheckbox @bind-Value="FilterModel.IsBlue" @onchange="ApplyFilters" /> Blue</label>
-                        <label><InputCheckbox @bind-Value="FilterModel.IsBlack" @onchange="ApplyFilters" /> Black</label>
-                        <label><InputCheckbox @bind-Value="FilterModel.IsRed" @onchange="ApplyFilters" /> Red</label>
-                        <label><InputCheckbox @bind-Value="FilterModel.IsGreen" @onchange="ApplyFilters" /> Green</label>
-                        <label><InputCheckbox @bind-Value="FilterModel.IsColorless" @onchange="ApplyFilters" /> Colorless</label>
+                        <label><InputCheckbox @bind-Value="Filter.IsWhite" @onchange="ApplyFilters" /> White</label>
+                        <label><InputCheckbox @bind-Value="Filter.IsBlue" @onchange="ApplyFilters" /> Blue</label>
+                        <label><InputCheckbox @bind-Value="Filter.IsBlack" @onchange="ApplyFilters" /> Black</label>
+                        <label><InputCheckbox @bind-Value="Filter.IsRed" @onchange="ApplyFilters" /> Red</label>
+                        <label><InputCheckbox @bind-Value="Filter.IsGreen" @onchange="ApplyFilters" /> Green</label>
+                        <label><InputCheckbox @bind-Value="Filter.IsColorless" @onchange="ApplyFilters" /> Colorless</label>
                     </div>
                 </div>
 
                 <div class="filter-group">
                     <h4>Card Type</h4>
-                    <InputSelect @bind-Value="FilterModel.SelectedCardType" @onchange="ApplyFilters" class="form-select">
+                    <InputSelect @bind-Value="Filter.SelectedCardType" @onchange="ApplyFilters" class="form-select">
                         <option value="">All Types</option>
-                        @foreach (var type in Types)
+                        @foreach (string type in Types)
                         {
                             <option value="@type">@type</option>
                         }
@@ -54,9 +54,9 @@
 
                 <div class="filter-group">
                     <h4>Rarity</h4>
-                    <InputSelect @bind-Value="FilterModel.SelectedRarity" @onchange="ApplyFilters" class="form-select">
+                    <InputSelect @bind-Value="Filter.SelectedRarity" @onchange="ApplyFilters" class="form-select">
                         <option value="">All Rarities</option>
-                        @foreach (var rarity in Rarities)
+                        @foreach (string rarity in Rarities)
                         {
                             <option value="@rarity">
                                 @(RarityNames.TryGetValue(rarity, out var fullName) ? fullName : rarity)
@@ -68,34 +68,34 @@
                 <div class="filter-group">
                     <h4>Mana Value</h4>
                     <div class="number-filter">
-                        <InputNumber @bind-Value="FilterModel.MinManaValue" @onchange="ApplyFilters" class="number-input" />
+                        <InputNumber @bind-Value="Filter.MinManaValue" @onchange="ApplyFilters" class="number-input" />
                         <span>to</span>
-                        <InputNumber @bind-Value="FilterModel.MaxManaValue" @onchange="ApplyFilters" class="number-input" />
+                        <InputNumber @bind-Value="Filter.MaxManaValue" @onchange="ApplyFilters" class="number-input" />
                     </div>
-                    <ValidationMessage For="@(() => FilterModel.MinManaValue)" class="validation-message" />
-                    <ValidationMessage For="@(() => FilterModel.MaxManaValue)" class="validation-message" />
+                    <ValidationMessage For="@(() => Filter.MinManaValue)" class="validation-message" />
+                    <ValidationMessage For="@(() => Filter.MaxManaValue)" class="validation-message" />
                 </div>
 
                 <div class="filter-group">
                     <h4>Power</h4>
                     <div class="number-filter">
-                        <InputNumber @bind-Value="FilterModel.MinPower" @onchange="ApplyFilters" class="number-input" />
+                        <InputNumber @bind-Value="Filter.MinPower" @onchange="ApplyFilters" class="number-input" />
                         <span>to</span>
-                        <InputNumber @bind-Value="FilterModel.MaxPower" @onchange="ApplyFilters" class="number-input" />
+                        <InputNumber @bind-Value="Filter.MaxPower" @onchange="ApplyFilters" class="number-input" />
                     </div>
-                    <ValidationMessage For="@(() => FilterModel.MinPower)" class="validation-message" />
-                    <ValidationMessage For="@(() => FilterModel.MaxPower)" class="validation-message" />
+                    <ValidationMessage For="@(() => Filter.MinPower)" class="validation-message" />
+                    <ValidationMessage For="@(() => Filter.MaxPower)" class="validation-message" />
                 </div>
 
                 <div class="filter-group">
                     <h4>Toughness</h4>
                     <div class="number-filter">
-                        <InputNumber @bind-Value="FilterModel.MinToughness" @onchange="ApplyFilters" class="number-input" />
+                        <InputNumber @bind-Value="Filter.MinToughness" @onchange="ApplyFilters" class="number-input" />
                         <span>to</span>
-                        <InputNumber @bind-Value="FilterModel.MaxToughness" @onchange="ApplyFilters" class="number-input" />
+                        <InputNumber @bind-Value="Filter.MaxToughness" @onchange="ApplyFilters" class="number-input" />
                     </div>
-                    <ValidationMessage For="@(() => FilterModel.MinToughness)" class="validation-message" />
-                    <ValidationMessage For="@(() => FilterModel.MaxToughness)" class="validation-message" />
+                    <ValidationMessage For="@(() => Filter.MinToughness)" class="validation-message" />
+                    <ValidationMessage For="@(() => Filter.MaxToughness)" class="validation-message" />
                 </div>
             </div>
 
@@ -126,7 +126,7 @@
             }
             else
             {
-                @foreach (var card in Cards)
+                @foreach (CardDTO card in Cards)
                 {
                     <div class="card-item" @onclick="() => NavigateToCardDetails(card.Id)">
                         <div class="card-image">
@@ -173,10 +173,10 @@
 </div>
 
 @code {
-    private const string FILTER_STORAGE_KEY = "mtg_card_search_filters";
-    private const string PAGE_STORAGE_KEY = "mtg_card_search_page";
+    private const string FilterStorageKey = "mtg_card_search_filters";
+    private const string PageStorageKey = "mtg_card_search_page";
     
-    private CardFilterModel FilterModel { get; set; } = new CardFilterModel();
+    private CardFilter Filter { get; set; } = new CardFilter();
     private List<CardDTO> Cards { get; set; } = new List<CardDTO>();
     private List<string> Rarities { get; set; } = new();
     private List<string> Types { get; set; } = new();
@@ -202,7 +202,7 @@
 
     private async Task HandleSearchInput(ChangeEventArgs args)
     {
-        FilterModel.SearchText = args.Value?.ToString() ?? "";
+        Filter.SearchText = args.Value?.ToString() ?? "";
 
         try {
             _searchDebounceTokenSource.Cancel();
@@ -228,30 +228,30 @@
             IsLoading = true;
             StateHasChanged();
 
-            var result = await CardService.GetCardsAsync(
+            CardSearchResultDTO result = await CardService.GetCardsAsync(
                 pageSize: PageSize,
                 pageNumber: CurrentPage,
-                searchText: FilterModel.SearchText,
-                cardType: FilterModel.SelectedCardType,
-                rarity: FilterModel.SelectedRarity,
-                isWhite: FilterModel.IsWhite,
-                isBlue: FilterModel.IsBlue,
-                isBlack: FilterModel.IsBlack,
-                isRed: FilterModel.IsRed,
-                isGreen: FilterModel.IsGreen,
-                isColorless: FilterModel.IsColorless,
-                minManaValue: FilterModel.MinManaValue,
-                maxManaValue: FilterModel.MaxManaValue,
-                minPower: FilterModel.MinPower,
-                maxPower: FilterModel.MaxPower,
-                minToughness: FilterModel.MinToughness,
-                maxToughness: FilterModel.MaxToughness);
+                searchText: Filter.SearchText,
+                cardType: Filter.SelectedCardType,
+                rarity: Filter.SelectedRarity,
+                isWhite: Filter.IsWhite,
+                isBlue: Filter.IsBlue,
+                isBlack: Filter.IsBlack,
+                isRed: Filter.IsRed,
+                isGreen: Filter.IsGreen,
+                isColorless: Filter.IsColorless,
+                minManaValue: Filter.MinManaValue,
+                maxManaValue: Filter.MaxManaValue,
+                minPower: Filter.MinPower,
+                maxPower: Filter.MaxPower,
+                minToughness: Filter.MinToughness,
+                maxToughness: Filter.MaxToughness);
 
             Cards = result.Cards;
             TotalPages = result.TotalPages;
             TotalCardCount = result.TotalCards;
             
-            await LocalStorageService.SetItemAsStringAsync(PAGE_STORAGE_KEY, CurrentPage.ToString());
+            await LocalStorageService.SetItemAsStringAsync(PageStorageKey, CurrentPage.ToString());
         }
         catch (Exception ex)
         {
@@ -286,7 +286,7 @@
 
     private async Task ResetFilters()
     {
-        FilterModel = new CardFilterModel();
+        Filter = new CardFilter();
         CurrentPage = 1;
         await SaveFiltersToLocalStorageAsync();
         await LoadCardsAsync();
@@ -301,8 +301,8 @@
     {
         try
         {
-            string filterJson = JsonSerializer.Serialize(FilterModel);
-            await LocalStorageService.SetItemAsStringAsync(FILTER_STORAGE_KEY, filterJson);
+            string filterJson = JsonSerializer.Serialize(Filter);
+            await LocalStorageService.SetItemAsStringAsync(FilterStorageKey, filterJson);
         }
         catch (Exception ex)
         {
@@ -314,13 +314,13 @@
     {
         try
         {
-            string filterJson = await LocalStorageService.GetItemAsStringAsync(FILTER_STORAGE_KEY);
+            string filterJson = await LocalStorageService.GetItemAsStringAsync(FilterStorageKey);
             if (!string.IsNullOrEmpty(filterJson))
             {
-                FilterModel = JsonSerializer.Deserialize<CardFilterModel>(filterJson) ?? new CardFilterModel();
+                Filter = JsonSerializer.Deserialize<CardFilter>(filterJson) ?? new CardFilter();
             }
             
-            string pageStr = await LocalStorageService.GetItemAsStringAsync(PAGE_STORAGE_KEY);
+            string pageStr = await LocalStorageService.GetItemAsStringAsync(PageStorageKey);
             if (!string.IsNullOrEmpty(pageStr) && int.TryParse(pageStr, out int savedPage))
             {
                 CurrentPage = savedPage;
@@ -329,7 +329,7 @@
         catch (Exception ex)
         {
             Console.WriteLine($"Error loading filters from local storage: {ex.Message}");
-            FilterModel = new CardFilterModel();
+            Filter = new CardFilter();
         }
     }
     

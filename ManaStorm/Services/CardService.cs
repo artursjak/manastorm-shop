@@ -34,10 +34,10 @@ namespace ManaStorm.Services;
             int minToughness,
             int maxToughness)
         {
-            var allCards = await _cardCacheService.GetAllCardsAsync();
+            List<CardDTO> allCards = await _cardCacheService.GetAllCardsAsync();
             Console.WriteLine($"All cards loaded from cache: {allCards.Count} cards.");
 
-            var filteredCards = allCards
+            IEnumerable<CardDTO> filteredCards = allCards
                 .Where(c => string.IsNullOrEmpty(searchText) ||
                             c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
                 .Where(c =>
@@ -124,7 +124,7 @@ namespace ManaStorm.Services;
             Console.WriteLine($"Total cards: {totalCards} cards.");
             int totalPages = (int)Math.Ceiling((double)totalCards / pageSize);
 
-            var paginatedCards = filteredCards
+            List<CardDTO> paginatedCards = filteredCards
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(c => new CardDTO
@@ -164,7 +164,7 @@ namespace ManaStorm.Services;
                 throw new KeyNotFoundException($"Card with ID {cardId} not found.");
             }
             
-            var cardDetails = new CardDTO
+            CardDTO cardDetails = new CardDTO
             {
                 Id = card.Id,
                 Name = card.Name,
@@ -183,7 +183,7 @@ namespace ManaStorm.Services;
 
         public async Task<List<string>> GetCardRaritiesAsync()
         {
-            var allCards = await _cardCacheService.GetAllCardsAsync();
+            List<CardDTO> allCards = await _cardCacheService.GetAllCardsAsync();
             return allCards
                 .Select(c => c.RarityCode)
                 .Distinct()

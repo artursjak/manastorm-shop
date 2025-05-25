@@ -22,31 +22,31 @@
         </div>
 
         <div class="login-form">
-            <EditForm Model="loginModel" OnValidSubmit="HandleLogin" FormName="loginForm">
+            <EditForm Model="_login" OnValidSubmit="HandleLogin" FormName="loginForm">
                 <DataAnnotationsValidator />
 
-                @if (!string.IsNullOrEmpty(errorMessage))
+                @if (!string.IsNullOrEmpty(_errorMessage))
                 {
                     <div class="alert alert-danger">
-                        @errorMessage
+                        @_errorMessage
                     </div>
                 }
 
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <InputText id="username" @bind-Value="loginModel.Username" class="form-control" />
-                    <ValidationMessage For="@(() => loginModel.Username)" />
+                    <InputText id="username" @bind-Value="_login.Username" class="form-control" />
+                    <ValidationMessage For="@(() => _login.Username)" />
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <InputText id="password" type="password" @bind-Value="loginModel.Password" class="form-control" />
-                    <ValidationMessage For="@(() => loginModel.Password)" />
+                    <InputText id="password" type="password" @bind-Value="_login.Password" class="form-control" />
+                    <ValidationMessage For="@(() => _login.Password)" />
                 </div>
 
                 <div class="form-group">
-                    <button type="submit" class="btn-login" disabled="@isProcessing">
-                        @if (isProcessing)
+                    <button type="submit" class="btn-login" disabled="@_isProcessing">
+                        @if (_isProcessing)
                         {
                             <span>Processing...</span>
                         }
@@ -66,18 +66,18 @@
 </div>
 
 @code {
-    private LoginModel loginModel = new LoginModel();
-    private string errorMessage = string.Empty;
-    private bool isProcessing = false;
+    private Login _login = new Login();
+    private string _errorMessage = string.Empty;
+    private bool _isProcessing = false;
 
     private async Task HandleLogin()
     {
         try
         {
-            isProcessing = true;
-            errorMessage = string.Empty;
+            _isProcessing = true;
+            _errorMessage = string.Empty;
 
-            var result = await AuthService.Login(loginModel.Username, loginModel.Password);
+            AuthResult result = await AuthService.Login(_login.Username, _login.Password);
 
             if (result.Success)
             {
@@ -94,17 +94,17 @@
             }
             else
             {
-                errorMessage = result.Message;
+                _errorMessage = result.Message;
             }
         }
         catch (Exception ex)
         {
-            errorMessage = "An error occurred during login. Please try again.";
+            _errorMessage = "An error occurred during login. Please try again.";
             Console.WriteLine($"Login error: {ex.Message}");
         }
         finally
         {
-            isProcessing = false;
+            _isProcessing = false;
         }
     }
 }

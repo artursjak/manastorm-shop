@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 namespace ManaStorm.Models;
 
-public class CardFilterModel : IValidatableObject
+public class CardFilter : IValidatableObject
 {
     [StringLength(100, ErrorMessage = "Search text cannot exceed 100 characters.")]
     public string SearchText { get; set; } = "";

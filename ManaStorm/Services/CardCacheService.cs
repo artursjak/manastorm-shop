@@ -26,9 +26,9 @@ public class CardCacheService
         {
             _logger.LogInformation("Cache miss. Loading cards from database.");
 
-            using (var scope = _serviceProvider.CreateScope())
+            using (IServiceScope scope = _serviceProvider.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<MyDbContext>();
+                MyDbContext dbContext = scope.ServiceProvider.GetRequiredService<MyDbContext>();
 
                 cachedCards = await dbContext.Cards
                     .Include(c => c.CardColors)

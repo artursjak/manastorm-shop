@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 namespace ManaStorm.Models;
-    public class RegisterModel
+    public class Register
     {
         [Required(ErrorMessage = "Username is required")]
         [StringLength(50, ErrorMessage = "Username must be between 3 and 50 characters", MinimumLength = 3)]
