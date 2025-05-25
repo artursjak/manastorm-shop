@@ -9,7 +9,7 @@
 @inject ICardService CardService
 @rendermode InteractiveServer
 
-<link href="cart.css" rel="stylesheet" />
+<link href="cart.css?v=1.1" rel="stylesheet" />
 
 <div class="cart-container" lang="en">
     <div class="cart-header">
@@ -193,6 +193,17 @@
                 }
             </main>
         </div>
+        
+        @if (showPurchaseComplete)
+        {
+            <div class="purchase-overlay">
+                <div class="purchase-complete">
+                    <h2>Purchase Complete!</h2>
+                    <p>Thank you for your order.</p>
+                    <button @onclick="NavigateToHome" class="btn-primary">Continue Shopping</button>
+                </div>
+            </div>
+        }
     }
 </div>
 
@@ -204,7 +215,8 @@
     private bool isLoaded = false;
     private List<string> Rarities { get; set; } = new();
     private List<string> Types { get; set; } = new();
-
+    private bool showPurchaseComplete = false;
+    
     protected override async Task OnInitializedAsync()
     {
         ShoppingCartService.OnCartUpdated += HandleCartUpdated;
@@ -246,9 +258,26 @@
 
     private async Task CheckoutAsync()
     {
-        NavigationManager.NavigateTo("/checkout");
+        isLoaded = false;
+        StateHasChanged();
+    
+        try {
+            await Task.Delay(1000);
+            
+            await ShoppingCartService.ClearCartAsync();
+            
+            cartItems.Clear();
+            filteredCartItems.Clear();
+            
+            showPurchaseComplete = true;
+        }
+        finally {
+            isLoaded = true;
+            StateHasChanged();
+        }
     }
 
+    
     private void NavigateToHome()
     {
         NavigationManager.NavigateTo("/");
