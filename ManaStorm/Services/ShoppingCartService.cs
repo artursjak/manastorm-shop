@@ -20,14 +20,9 @@ namespace ManaStorm.Services
         
         public async Task<List<CartItemDTO>> GetCartItemsAsync()
         {
-            if (!_isInitialized)
-            {
-                await LoadCartFromLocalStorageAsync();
-                _isInitialized = true;
-            }
+            await LoadCartFromLocalStorageAsync();
             return _cartItems;
         }
-
         public async Task AddToCartAsync(CartItemDTO item)
         {
             await LoadCartFromLocalStorageAsync(); 

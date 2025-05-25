@@ -6,6 +6,7 @@
 @inject NavigationManager NavigationManager
 @inject IShoppingCartService ShoppingCartService
 @inject ILocalStorageService LocalStorageService
+@inject ICardService CardService
 @rendermode InteractiveServer
 
 <link href="cart.css" rel="stylesheet" />
@@ -67,28 +68,20 @@
                         <label for="filter-cardType">Card Type</label>
                         <InputSelect @bind-Value="FilterModel.SelectedCardType" id="filter-cardType">
                             <option value="">Any</option>
-                            <option value="Creature">Creature</option>
-                            <option value="Instant">Instant</option>
-                            <option value="Sorcery">Sorcery</option>
-                            <option value="Artifact">Artifact</option>
-                            <option value="Enchantment">Enchantment</option>
-                            <option value="Land">Land</option>
-                            <option value="Planeswalker">Planeswalker</option>
-                            <option value="Battle">Battle</option>
-                            <option value="Legendary">Legendary</option>
+                            @foreach (var cardType in Types)
+                            {
+                                <option value="@cardType">@cardType</option>
+                            }
                         </InputSelect>
                     </div>
-
                     <div class="filter-group">
                         <label for="filter-rarity">Rarity</label>
                         <InputSelect @bind-Value="FilterModel.SelectedRarity" id="filter-rarity">
                             <option value="">Any</option>
-                            <option value="common">Common</option>
-                            <option value="uncommon">Uncommon</option>
-                            <option value="rare">Rare</option>
-                            <option value="mythic">Mythic</option>
-                            <option value="special">Special</option>
-                            <option value="bonus">Bonus</option>
+                            @foreach (var rarity in Rarities)
+                            {
+                                <option value="@rarity">@(RarityNames.TryGetValue(rarity, out var fullName) ? fullName : rarity)</option>
+                            }
                         </InputSelect>
                     </div>
                     <details class="advanced-filters">
@@ -200,10 +193,16 @@
     private CardFilterModel FilterModel { get; set; } = new CardFilterModel();
     private const string CART_FILTER_STORAGE_KEY = "manastorm-cart-cardfilter";
     private bool isLoaded = false;
+    private List<string> Rarities { get; set; } = new();
+    private List<string> Types { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
         ShoppingCartService.OnCartUpdated += HandleCartUpdated;
+        
+        Rarities = await CardService.GetCardRaritiesAsync();
+        Types = await CardService.GetCardTypesAsync();
+    
         await LoadCartAsync();
         await LoadSavedFiltersAsync();
         ApplyFiltersInternal();
@@ -212,10 +211,9 @@
 
     private async void HandleCartUpdated()
     {
-        Console.WriteLine("Cart updated event received");
-        await InvokeAsync(async () => 
+        await InvokeAsync(async () =>
         {
-            cartItems = await ShoppingCartService.GetCartItemsAsync();
+            await LoadCartAsync();
             ApplyFiltersInternal();
             StateHasChanged();
         });
@@ -289,4 +287,13 @@
         await SaveFiltersToLocalStorageAsync();
         ApplyFiltersInternal();
     }
+    private Dictionary<string, string> RarityNames { get; } = new Dictionary<string, string>
+    {
+        { "C", "Common" },
+        { "U", "Uncommon" },
+        { "R", "Rare" },
+        { "M", "Mythic" },
+        { "S", "Special" },
+        { "B", "Bonus" }
+    };
 }
