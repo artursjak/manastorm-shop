@@ -14,29 +14,29 @@
         <h2>Card Details</h2>
     </div>
     
-    @if (Card != null)
+    @if (_card != null)
     {
         <div class="card-content">
             <div class="card-image">
-                <img src="@Card.OriginalImageUrl" alt="Card Image"/>
+                <img src="@_card.OriginalImageUrl" alt="Card Image"/>
             </div>
             <div class="card-info">
-                <h3>@Card.Name</h3>
-                <p>Type: <span>@Card.Type</span></p>
-                <p>Rarity: <span>@Card.RarityCode</span></p>
-                <p>Color: <span>@Card.Color</span></p>
-                <p>Mana Value: <span>@Card.ManaCost</span></p>
-                @if (!string.IsNullOrEmpty(Card.Power))
+                <h3>@_card.Name</h3>
+                <p>Type: <span>@_card.Type</span></p>
+                <p>Rarity: <span>@_card.RarityCode</span></p>
+                <p>Color: <span>@_card.Color</span></p>
+                <p>Mana Value: <span>@_card.ManaCost</span></p>
+                @if (!string.IsNullOrEmpty(_card.Power))
                 {
-                    <p>Power: <span>@Card.Power</span></p>
+                    <p>Power: <span>@_card.Power</span></p>
                 }
-                @if (!string.IsNullOrEmpty(Card.Toughness))
+                @if (!string.IsNullOrEmpty(_card.Toughness))
                 {
-                    <p>Toughness: <span>@Card.Toughness</span></p>
+                    <p>Toughness: <span>@_card.Toughness</span></p>
                 }
-                @if (!string.IsNullOrEmpty(Card.Text))
+                @if (!string.IsNullOrEmpty(_card.Text))
                 {
-                    <p>Description: <span>@Card.Text</span></p>
+                    <p>Description: <span>@_card.Text</span></p>
                 }
             </div>
         </div>
@@ -51,7 +51,7 @@
     [Parameter]
     public long CardId { get; set; }
 
-    private CardDTO Card { get; set; }
+    private CardDTO _card { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -62,7 +62,7 @@
     {
         try
         {
-            Card = await CardService.GetCardByIdAsync(CardId);
+            _card = await CardService.GetCardByIdAsync(CardId);
         }
         catch (Exception ex)
         {
@@ -76,20 +76,20 @@
     }
     private async Task AddToCart()
     {
-        if (Card != null)
+        if (_card != null)
         {
-            int manaValue = ParseManaValue(Card.ManaCost);
-            int power = int.TryParse(Card.Power, out int p) ? p : 0;
-            int toughness = int.TryParse(Card.Toughness, out int t) ? t : 0;
+            int manaValue = ParseManaValue(_card.ManaCost);
+            int power = int.TryParse(_card.Power, out int p) ? p : 0;
+            int toughness = int.TryParse(_card.Toughness, out int t) ? t : 0;
 
             CartItemDTO cartItem = new CartItemDTO
             {
-                CardId = Card.Id,
-                CardName = Card.Name,
-                OriginalImageUrl = Card.OriginalImageUrl,
-                Colors = Card.Color,
-                TypeLine = Card.Type,
-                Rarity = Card.RarityCode, 
+                CardId = _card.Id,
+                CardName = _card.Name,
+                OriginalImageUrl = _card.OriginalImageUrl,
+                Colors = _card.Color,
+                TypeLine = _card.Type,
+                Rarity = _card.RarityCode, 
                 ManaValue = manaValue,
                 Power = power,
                 Toughness = toughness

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
 namespace ManaStorm.Models;
-    public class LoginModel
+    public class Login
     {
         [Required(ErrorMessage = "Username is required")]
         public string Username { get; set; } = string.Empty;

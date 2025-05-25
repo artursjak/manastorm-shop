@@ -6,7 +6,7 @@ namespace ManaStorm.Services
 {
     public class ShoppingCartService : IShoppingCartService
     {
-        private const string CART_STORAGE_KEY = "manastorm-cart";
+        private const string CartStorageKey = "manastorm-cart";
         private readonly ILocalStorageService _localStorageService;
         private List<CartItemDTO> _cartItems = new();
         private bool _isInitialized = false;
@@ -41,7 +41,7 @@ namespace ManaStorm.Services
         {
             try
             {
-                string cartJson = await _localStorageService.GetItemAsStringAsync(CART_STORAGE_KEY);
+                string cartJson = await _localStorageService.GetItemAsStringAsync(CartStorageKey);
                 if (!string.IsNullOrEmpty(cartJson))
                 {
                     JsonSerializerOptions options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
@@ -72,7 +72,7 @@ namespace ManaStorm.Services
             await SaveCartToLocalStorageAsync();
             OnCartUpdated?.Invoke();
         }
-        public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filter)
+        public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilter filter)
 {
     List<CartItemDTO> filtered = items.ToList();
 
@@ -175,7 +175,7 @@ namespace ManaStorm.Services
             try
             {
                 string cartJson = JsonSerializer.Serialize(_cartItems);
-                await _localStorageService.SetItemAsStringAsync(CART_STORAGE_KEY, cartJson);
+                await _localStorageService.SetItemAsStringAsync(CartStorageKey, cartJson);
             }
             catch (Exception ex)
             {

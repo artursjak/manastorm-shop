@@ -23,11 +23,11 @@
         </div>
 
         <div class="profile-content">
-            @if (isLoading)
+            @if (_isLoading)
             {
                 <div class="loading">Loading profile information...</div>
             }
-            else if (!isAuthenticated)
+            else if (!_isAuthenticated)
             {
                 <div class="error-message">
                     You are not logged in. Please log in to view your profile.
@@ -185,8 +185,8 @@
 
 @code {
     private UserDTO user;
-    private bool isLoading = true;
-    private bool isAuthenticated = false;
+    private bool _isLoading = true;
+    private bool _isAuthenticated = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -195,9 +195,9 @@
             AuthenticationState authState = await AuthStateProvider.GetAuthenticationStateAsync();
             ClaimsPrincipal userClaims = authState.User;
 
-            isAuthenticated = userClaims.Identity?.IsAuthenticated ?? false;
+            _isAuthenticated = userClaims.Identity?.IsAuthenticated ?? false;
 
-            if (isAuthenticated)
+            if (_isAuthenticated)
             {
                 Claim? userIdClaim = userClaims.FindFirst(ClaimTypes.NameIdentifier) ?? userClaims.FindFirst("sub");
                 if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
@@ -236,7 +236,7 @@
         }
         finally
         {
-            isLoading = false;
+            _isLoading = false;
         }
     }
 

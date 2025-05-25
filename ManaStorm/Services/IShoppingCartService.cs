@@ -10,7 +10,7 @@ namespace ManaStorm.Services
         Task AddToCartAsync(CartItemDTO item);
         Task RemoveFromCartAsync(long cardId);
         Task ClearCartAsync();
-        List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filters);
+        List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilter filters);
         string GetColorName(string colorCode);
         string GetRarityName(string rarityCode);
     }

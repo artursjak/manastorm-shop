@@ -9,7 +9,7 @@ namespace ManaStorm.Services
         private readonly ILocalStorageService _localStorage;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JwtSecurityTokenHandler _tokenHandler = new();
-        private static readonly AuthenticationState _anonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
+        private static readonly AuthenticationState AnonymousState = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
         public CustomAuthStateProvider(ILocalStorageService localStorage, IHttpContextAccessor httpContextAccessor)
         {
@@ -63,7 +63,7 @@ namespace ManaStorm.Services
             }
             catch (InvalidOperationException)
             {
-                return _anonymousState;
+                return AnonymousState;
             }
         }
 
