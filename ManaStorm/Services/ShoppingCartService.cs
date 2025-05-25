@@ -73,91 +73,74 @@ namespace ManaStorm.Services
             OnCartUpdated?.Invoke();
         }
         public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filter)
-        {
-            Console.WriteLine($"Starting filtering with {items.Count} items");
-            Console.WriteLine($"Filter - Rarity: '{filter.SelectedRarity}'");
-            Console.WriteLine($"ShoppingCartService.ApplyFilters - Items: {items.Count}, Selected Rarity: '{filter.SelectedRarity}'");
-            
-            var filtered = items.ToList();
-    
-            if (!string.IsNullOrEmpty(filter.SearchText))
-            {
-                filtered = filtered.Where(i => i.CardName.Contains(filter.SearchText, StringComparison.OrdinalIgnoreCase)).ToList();
-            }
-    
-            if (!string.IsNullOrEmpty(filter.SelectedCardType))
-            {
-                filtered = filtered.Where(i => i.TypeLine?.Contains(filter.SelectedCardType, StringComparison.OrdinalIgnoreCase) == true).ToList();
-            }
-    
-            if (!string.IsNullOrEmpty(filter.SelectedRarity))
-            {
-                Console.WriteLine("Applying rarity filter");
-                var beforeCount = filtered.Count;
+{
+    var filtered = items.ToList();
 
-                // Log a few items before filtering
-                foreach (var i in filtered.Take(3))
-                {
-                    Console.WriteLine($"  Item before filter: {i.CardName}, Rarity: '{i.Rarity}'");
-                }
+    if (!string.IsNullOrEmpty(filter.SearchText))
+    {
+        filtered = filtered.Where(i => i.CardName.Contains(filter.SearchText, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
 
-                // Check if filter is a code or a name
-                filtered = filtered.Where(i => 
-                    string.Equals(i.Rarity, filter.SelectedRarity, StringComparison.OrdinalIgnoreCase) || 
-                    (RarityNames.ContainsKey(filter.SelectedRarity) && 
-                     string.Equals(i.Rarity, RarityNames[filter.SelectedRarity], StringComparison.OrdinalIgnoreCase)) ||
-                    (RarityNames.ContainsValue(filter.SelectedRarity) && 
-                     RarityNames.Any(kv => string.Equals(kv.Value, filter.SelectedRarity, StringComparison.OrdinalIgnoreCase) && 
-                                           string.Equals(kv.Key, i.Rarity, StringComparison.OrdinalIgnoreCase)))
-                ).ToList();
+    if (!string.IsNullOrEmpty(filter.SelectedCardType))
+    {
+        filtered = filtered.Where(i => i.TypeLine?.Contains(filter.SelectedCardType, StringComparison.OrdinalIgnoreCase) == true).ToList();
+    }
 
-                Console.WriteLine($"  Rarity filter: {beforeCount} -> {filtered.Count} items");
-            }
-            if (filter.IsWhite || filter.IsBlue || filter.IsBlack || filter.IsRed || filter.IsGreen || filter.IsColorless)
-            {
-                filtered = filtered.Where(i =>
-                (!filter.IsWhite || i.Colors.Contains("White")) &&
-                (!filter.IsBlue || i.Colors.Contains("Blue")) &&
-                (!filter.IsBlack || i.Colors.Contains("Black")) &&
-                (!filter.IsRed || i.Colors.Contains("Red")) &&
-                (!filter.IsGreen || i.Colors.Contains("Green")) &&
-                (!filter.IsColorless || i.Colors.Contains("Colorless"))
-                ).ToList();
-            }
+    if (!string.IsNullOrEmpty(filter.SelectedRarity))
+    {
+        filtered = filtered.Where(i => 
+            string.Equals(i.Rarity, filter.SelectedRarity, StringComparison.OrdinalIgnoreCase) || 
+            (RarityNames.ContainsKey(filter.SelectedRarity) && 
+             string.Equals(i.Rarity, RarityNames[filter.SelectedRarity], StringComparison.OrdinalIgnoreCase)) ||
+            (RarityNames.ContainsValue(filter.SelectedRarity) && 
+             RarityNames.Any(kv => string.Equals(kv.Value, filter.SelectedRarity, StringComparison.OrdinalIgnoreCase) && 
+                                   string.Equals(kv.Key, i.Rarity, StringComparison.OrdinalIgnoreCase)))
+        ).ToList();
+    }
+
+    if (filter.IsWhite || filter.IsBlue || filter.IsBlack || filter.IsRed || filter.IsGreen || filter.IsColorless)
+    {
+        filtered = filtered.Where(i =>
+        (!filter.IsWhite || i.Colors.Contains("White")) &&
+        (!filter.IsBlue || i.Colors.Contains("Blue")) &&
+        (!filter.IsBlack || i.Colors.Contains("Black")) &&
+        (!filter.IsRed || i.Colors.Contains("Red")) &&
+        (!filter.IsGreen || i.Colors.Contains("Green")) &&
+        (!filter.IsColorless || i.Colors.Contains("Colorless"))
+        ).ToList();
+    }
+
+    if (filter.MinManaValue > 0)
+    {
+        filtered = filtered.Where(i => i.ManaValue >= filter.MinManaValue).ToList();
+    }
     
-            if (filter.MinManaValue > 0)
-            {
-                filtered = filtered.Where(i => i.ManaValue >= filter.MinManaValue).ToList();
-            }
-            
-            if (filter.MaxManaValue > 0)
-            {
-                filtered = filtered.Where(i => i.ManaValue <= filter.MaxManaValue).ToList();
-            }
-            
-            if (filter.MinPower > 0)
-            {
-                filtered = filtered.Where(i => i.Power >= filter.MinPower).ToList();
-            }
-            
-            if (filter.MaxPower > 0)
-            {
-                filtered = filtered.Where(i => i.Power <= filter.MaxPower).ToList();
-            }
-            
-            if (filter.MinToughness > 0)
-            {
-                filtered = filtered.Where(i => i.Toughness >= filter.MinToughness).ToList();
-            }
-            
-            if (filter.MaxToughness > 0)
-            {
-                filtered = filtered.Where(i => i.Toughness <= filter.MaxToughness).ToList();
-            }
+    if (filter.MaxManaValue > 0)
+    {
+        filtered = filtered.Where(i => i.ManaValue <= filter.MaxManaValue).ToList();
+    }
+    
+    if (filter.MinPower > 0)
+    {
+        filtered = filtered.Where(i => i.Power >= filter.MinPower).ToList();
+    }
+    
+    if (filter.MaxPower > 0)
+    {
+        filtered = filtered.Where(i => i.Power <= filter.MaxPower).ToList();
+    }
+    
+    if (filter.MinToughness > 0)
+    {
+        filtered = filtered.Where(i => i.Toughness >= filter.MinToughness).ToList();
+    }
+    
+    if (filter.MaxToughness > 0)
+    {
+        filtered = filtered.Where(i => i.Toughness <= filter.MaxToughness).ToList();
+    }
 
-        
-            Console.WriteLine($"Final filtered count: {filtered.Count}");
-            return filtered;
+    return filtered;
 }
 
         public string GetColorName(string colorCode)
@@ -182,6 +165,10 @@ namespace ManaStorm.Services
             { "S", "Special" },
             { "B", "Bonus" }
         };
+        public string GetRarityName(string rarityCode)
+        {
+            return RarityNames.TryGetValue(rarityCode, out var name) ? name : rarityCode;
+        }
 
         private async Task SaveCartToLocalStorageAsync()
         {

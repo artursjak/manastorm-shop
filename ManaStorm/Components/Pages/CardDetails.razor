@@ -96,10 +96,7 @@
                 Power = power,
                 Toughness = toughness
             };
-            Console.WriteLine($"Adding card to cart with rarity code: '{cartItem.Rarity}'");
-
             await CartService.AddToCartAsync(cartItem);
-            Console.WriteLine("Item added to cart: " + Card.Name);
         }
     }
     

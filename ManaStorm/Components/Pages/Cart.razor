@@ -80,7 +80,7 @@
                             <option value="">Any</option>
                             @foreach (var rarity in Rarities)
                             {
-                                <option value="@rarity">@(RarityNames.TryGetValue(rarity, out var fullName) ? fullName : rarity)</option>
+                                <option value="@rarity">@ShoppingCartService.GetRarityName(rarity)</option>
                             }
                         </InputSelect>
                     </div>
@@ -161,7 +161,7 @@
                                             <span>Color: Colorless</span>
                                         }
                                         <span>Type: @item.TypeLine</span>
-                                        <span>Rarity: @(char.ToUpper(item.Rarity?[0] ?? ' ') + item.Rarity?[1..].ToLowerInvariant())</span>
+                                        <span>Rarity: @ShoppingCartService.GetRarityName(item.Rarity)</span>
                                         <span>Mana Value: @item.ManaValue</span>
                                     </div>
                                 </div>
@@ -199,31 +199,19 @@
     protected override async Task OnInitializedAsync()
     {
         ShoppingCartService.OnCartUpdated += HandleCartUpdated;
-
-        // Remove the direct assignment and just call the initialization method
+        
         await InitializeRaritiesAsync();
         Types = await CardService.GetCardTypesAsync();
 
         await LoadCartAsync();
         await LoadSavedFiltersAsync();
-
-        LogFilterChanges();
-
+        
         ApplyFiltersInternal();
         isLoaded = true;
     }
     private async Task InitializeRaritiesAsync()
     {
         Rarities = await CardService.GetCardRaritiesAsync();
-        Console.WriteLine($"Loaded {Rarities.Count} rarities:");
-        foreach (var rarity in Rarities)
-        {
-            Console.WriteLine($"Rarity option: code='{rarity}', display={(RarityNames.TryGetValue(rarity, out var name) ? name : rarity)}");
-        }
-    }
-    private void LogFilterChanges()
-    {
-        Console.WriteLine($"Filter changed - Selected rarity: '{FilterModel.SelectedRarity}'");
     }
 
     private async void HandleCartUpdated()
@@ -259,34 +247,13 @@
 
     private async Task ApplyFilters()
     {
-        LogFilterChanges();
         await SaveFiltersToLocalStorageAsync();
         ApplyFiltersInternal();
     }
 
     private void ApplyFiltersInternal()
     {
-        Console.WriteLine($"Before filtering: {cartItems.Count} items in cart");
-        Console.WriteLine($"Filter model rarity: '{FilterModel.SelectedRarity}'");
-
-        // Log all possible mappings
-        foreach (var kv in RarityNames)
-        {
-            Console.WriteLine($"Rarity mapping: Code='{kv.Key}', Name='{kv.Value}'");
-        }
-
-        // Log all rarities from cart items
-        if (cartItems.Any())
-        {
-            Console.WriteLine("All cart item rarities:");
-            foreach (var item in cartItems)
-            {
-                Console.WriteLine($"Card: {item.CardName}, Rarity: '{item.Rarity}'");
-            }
-        }
-
         filteredCartItems = ShoppingCartService.ApplyFilters(cartItems, FilterModel);
-        Console.WriteLine($"After filtering: {filteredCartItems.Count} items remain");
     }
 
     private async Task SaveFiltersToLocalStorageAsync()
@@ -325,13 +292,4 @@
         await SaveFiltersToLocalStorageAsync();
         ApplyFiltersInternal();
     }
-    private Dictionary<string, string> RarityNames { get; } = new Dictionary<string, string>
-    {
-        { "C", "Common" },
-        { "U", "Uncommon" },
-        { "R", "Rare" },
-        { "M", "Mythic" },
-        { "S", "Special" },
-        { "B", "Bonus" }
-    };
 }
