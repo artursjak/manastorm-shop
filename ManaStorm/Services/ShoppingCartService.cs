@@ -72,89 +72,69 @@ namespace ManaStorm.Services
             await SaveCartToLocalStorageAsync();
             OnCartUpdated?.Invoke();
         }
-        public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filters)
-        {
-            if (filters == null) return items;
+        public List<CartItemDTO> ApplyFilters(List<CartItemDTO> items, CardFilterModel filter)
+{
+    var filtered = items;
+    
+    if (!string.IsNullOrEmpty(filter.SearchText))
+    {
+        filtered = filtered.Where(i => i.CardName.Contains(filter.SearchText, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+    
+    if (!string.IsNullOrEmpty(filter.SelectedCardType))
+    {
+        filtered = filtered.Where(i => i.TypeLine?.Contains(filter.SelectedCardType, StringComparison.OrdinalIgnoreCase) == true).ToList();
+    }
+    
+    if (!string.IsNullOrEmpty(filter.SelectedRarity))
+    {
+        filtered = filtered.Where(i => i.Rarity == filter.SelectedRarity).ToList();
+    }
+    
+    if (filter.IsWhite || filter.IsBlue || filter.IsBlack || filter.IsRed || filter.IsGreen || filter.IsColorless)
+    {
+        filtered = filtered.Where(i =>
+            (!filter.IsWhite || i.Colors.Contains("White")) &&
+            (!filter.IsBlue || i.Colors.Contains("Blue")) &&
+            (!filter.IsBlack || i.Colors.Contains("Black")) &&
+            (!filter.IsRed || i.Colors.Contains("Red")) &&
+            (!filter.IsGreen || i.Colors.Contains("Green")) &&
+            (!filter.IsColorless || i.Colors.Contains("Colorless"))
+        ).ToList();
+    }
+    
+    if (filter.MinManaValue > 0)
+    {
+        filtered = filtered.Where(i => i.ManaValue >= filter.MinManaValue).ToList();
+    }
+    
+    if (filter.MaxManaValue > 0)
+    {
+        filtered = filtered.Where(i => i.ManaValue <= filter.MaxManaValue).ToList();
+    }
+    
+    if (filter.MinPower > 0)
+    {
+        filtered = filtered.Where(i => i.Power >= filter.MinPower).ToList();
+    }
+    
+    if (filter.MaxPower > 0)
+    {
+        filtered = filtered.Where(i => i.Power <= filter.MaxPower).ToList();
+    }
+    
+    if (filter.MinToughness > 0)
+    {
+        filtered = filtered.Where(i => i.Toughness >= filter.MinToughness).ToList();
+    }
+    
+    if (filter.MaxToughness > 0)
+    {
+        filtered = filtered.Where(i => i.Toughness <= filter.MaxToughness).ToList();
+    }
 
-            var filteredItems = new List<CartItemDTO>(items);
-            
-            if (!string.IsNullOrWhiteSpace(filters.SearchText))
-            {
-                string searchText = filters.SearchText.ToLower();
-                filteredItems = filteredItems.Where(item =>
-                    item.CardName?.ToLower().Contains(searchText) == true).ToList();
-            }
-            
-            if (filters.IsWhite || filters.IsBlue || filters.IsBlack ||
-                filters.IsRed || filters.IsGreen || filters.IsColorless)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    (filters.IsWhite && item.Colors?.Contains("W") == true) ||
-                    (filters.IsBlue && item.Colors?.Contains("U") == true) ||
-                    (filters.IsBlack && item.Colors?.Contains("B") == true) ||
-                    (filters.IsRed && item.Colors?.Contains("R") == true) ||
-                    (filters.IsGreen && item.Colors?.Contains("G") == true) ||
-                    (filters.IsColorless && (item.Colors == null || item.Colors.Length == 0))
-                ).ToList();
-            }
-            if (!string.IsNullOrEmpty(filters.SelectedCardType))
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.TypeLine?.Contains(filters.SelectedCardType, StringComparison.OrdinalIgnoreCase) == true
-                ).ToList();
-            }
-            
-            if (!string.IsNullOrEmpty(filters.SelectedRarity))
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.Rarity?.Equals(filters.SelectedRarity, StringComparison.OrdinalIgnoreCase) == true
-                ).ToList();
-            }
-            
-            if (filters.MinManaValue > 0)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.ManaValue >= filters.MinManaValue
-                ).ToList();
-            }
-
-            if (filters.MaxManaValue > 0)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.ManaValue <= filters.MaxManaValue
-                ).ToList();
-            }
-            
-            if (filters.MinPower > 0)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.Power >= filters.MinPower
-                ).ToList();
-            }
-
-            if (filters.MaxPower > 0)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.Power <= filters.MaxPower
-                ).ToList();
-            }
-            
-            if (filters.MinToughness > 0)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.Toughness >= filters.MinToughness
-                ).ToList();
-            }
-
-            if (filters.MaxToughness > 0)
-            {
-                filteredItems = filteredItems.Where(item =>
-                    item.Toughness <= filters.MaxToughness
-                ).ToList();
-            }
-
-            return filteredItems.OrderBy(item => item.CardName).ToList();
-        }
+    return filtered;
+}
 
         public string GetColorName(string colorCode)
         {

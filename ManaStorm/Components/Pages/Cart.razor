@@ -152,9 +152,9 @@
                                 <div class="item-info">
                                     <h3>@item.CardName</h3>
                                     <div class="item-details">
-                                        @if (item.Colors != null && item.Colors.Length > 0)
+                                        @if (!string.IsNullOrEmpty(item.Colors))
                                         {
-                                            <span>Colors: @string.Join(", ", item.Colors.Select(c => ShoppingCartService.GetColorName(c)))</span>
+                                            <span>Colors: @item.Colors</span>
                                         }
                                         else
                                         {

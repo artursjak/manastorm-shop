@@ -80,14 +80,6 @@
     {
         if (Card != null)
         {
-            string[] colors = null;
-            if (!string.IsNullOrEmpty(Card.Color))
-            {
-                colors = Card.Color.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(c => c.Trim())
-                    .ToArray();
-            }
-
             int manaValue = ParseManaValue(Card.ManaCost);
             int power = int.TryParse(Card.Power, out int p) ? p : 0;
             int toughness = int.TryParse(Card.Toughness, out int t) ? t : 0;
@@ -97,7 +89,7 @@
                 CardId = Card.Id,
                 CardName = Card.Name,
                 OriginalImageUrl = Card.OriginalImageUrl,
-                Colors = colors ?? Array.Empty<string>(),
+                Colors = Card.Color, 
                 TypeLine = Card.Type,
                 Rarity = Card.RarityCode,
                 ManaValue = manaValue,
@@ -107,7 +99,6 @@
 
             await CartService.AddToCartAsync(cartItem);
             Console.WriteLine("Item added to cart: " + Card.Name);
-            
         }
     }
     
