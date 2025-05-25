@@ -7,7 +7,7 @@
 @inject ShoppingCartService CartService
 @rendermode InteractiveServer
 
-<link href="card-details.css" rel="stylesheet" />
+<link href="card-details.css?v=1.1" rel="stylesheet" />
 
 <div class="card-details-container">
     <div class="card-header">
@@ -43,8 +43,6 @@
     }
     <div class="card-actions">
         <button class="btn-back" @onclick="GoBack">Back to Collection</button>
-    </div>
-    <div class="card-actions">
         <button class="btn-cart" @onclick="AddToCart">Add to Shopping Cart</button>
     </div>
 </div>

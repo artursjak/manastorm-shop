@@ -56,25 +56,32 @@
     margin-top: 1rem;
 }
 
-.btn-back {
+button {
     padding: 0.75rem 1.5rem;
-    background: var(--primary-gradient);
-    color: var(--light-text);
-    border: none;
-    border-radius: 0.25rem;
+    background: var(--primary-gradient) !important;
+    color: var(--light-text) !important;
+    border: none !important;
+    border-radius: 0.25rem !important;
     font-size: 1rem;
     cursor: pointer;
+    font-weight: 500;
     transition: all 0.3s ease;
+    display: inline-block;
+    text-align: center;
 }
 
-.btn-back:hover {
-    background: var(--secondary-gradient);
+button.btn-cart {
+    margin-top: 0;
+}
+
+button:hover {
+    background: var(--secondary-gradient) !important;
     transform: translateY(-0.125rem);
 }
 
 .card-image {
-    width: 12.5rem; /* Adjust size as needed */
-    height: 17.5rem; /* Adjust size as needed */
+    width: 12.5rem; 
+    height: 17.5rem; 
     background: var(--secondary-gradient);
     border-radius: 0.5rem;
     display: flex;
@@ -90,7 +97,6 @@
     display: block;
 }
 
-/* Hide the image if it fails to load */
 .card-image img:not([src]),
 .card-image img[src=""] {
     display: none;
