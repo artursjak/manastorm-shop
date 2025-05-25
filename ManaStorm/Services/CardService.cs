@@ -196,5 +196,6 @@ namespace ManaStorm.Services;
                 .Select(t => t.Name.Trim()) // Add Trim() here
                 .Distinct()
                 .ToListAsync();
+        
 
 }

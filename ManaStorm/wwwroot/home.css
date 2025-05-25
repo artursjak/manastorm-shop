@@ -21,7 +21,6 @@ body {
     padding: 1.25rem;
 }
 
-/* Header Section */
 .header {
     background: var(--primary-gradient);
     color: var(--light-text);
@@ -44,7 +43,6 @@ body {
     opacity: 0.9;
 }
 
-/* Search Section */
 .search-section {
     background: #fff;
     border-radius: 0.5rem;
@@ -135,7 +133,6 @@ body {
     color: #555;
 }
 
-/* Results Section */
 .results-section {
     background: #fff;
     border-radius: 0.5rem;
@@ -314,7 +311,6 @@ body {
     100% { transform: rotate(360deg); }
 }
 
-/* Responsive adjustments */
 @media (max-width: 48rem) {
     .filters {
         grid-template-columns: 1fr;

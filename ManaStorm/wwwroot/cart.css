@@ -315,3 +315,9 @@ button:hover {
     padding: 32px;
     color: var(--text-color-secondary);
 }
+.validation-message {
+    color: #dc3545;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    display: block;
+}

@@ -23,20 +23,16 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<CardCacheService>();
 builder.Services.AddScoped<ICardService, CardService>();
 
-
-builder.Services.AddScoped<ManaStorm.Services.ICardService, ManaStorm.Services.CardService>();
-builder.Services.AddScoped<ManaStorm.Services.ShoppingCartService>();
-
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-
-builder.Services.AddScoped<ICardService, CardService>();
 
 builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddScoped<ILocalStorageService, LocalStorageService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
-builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
+
+builder.Services.AddScoped<ShoppingCartService>();
+builder.Services.AddScoped<IShoppingCartService>(sp => sp.GetRequiredService<ShoppingCartService>());
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -46,7 +42,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ShoppingCartService>();
 
 var app = builder.Build();
 

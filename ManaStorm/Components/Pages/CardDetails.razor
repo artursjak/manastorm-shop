@@ -7,7 +7,7 @@
 @inject ShoppingCartService CartService
 @rendermode InteractiveServer
 
-<link href="card-details.css" rel="stylesheet" />
+<link href="card-details.css?v=1.1" rel="stylesheet" />
 
 <div class="card-details-container">
     <div class="card-header">
@@ -43,8 +43,6 @@
     }
     <div class="card-actions">
         <button class="btn-back" @onclick="GoBack">Back to Collection</button>
-    </div>
-    <div class="card-actions">
         <button class="btn-cart" @onclick="AddToCart">Add to Shopping Cart</button>
     </div>
 </div>
@@ -80,10 +78,7 @@
     {
         if (Card != null)
         {
-            //var colors = Card.CardColors?.Select(cc => cc.Color.Code).ToArray();
-            
             int manaValue = ParseManaValue(Card.ManaCost);
-            
             int power = int.TryParse(Card.Power, out int p) ? p : 0;
             int toughness = int.TryParse(Card.Toughness, out int t) ? t : 0;
 
@@ -92,16 +87,14 @@
                 CardId = Card.Id,
                 CardName = Card.Name,
                 OriginalImageUrl = Card.OriginalImageUrl,
-                //Colors = colors,
+                Colors = Card.Color,
                 TypeLine = Card.Type,
-                Rarity = Card.RarityCode,
+                Rarity = Card.RarityCode, 
                 ManaValue = manaValue,
                 Power = power,
                 Toughness = toughness
             };
-
             await CartService.AddToCartAsync(cartItem);
-            NavigationManager.NavigateTo("/cart");
         }
     }
     
